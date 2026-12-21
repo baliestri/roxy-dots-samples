@@ -1,0 +1,59 @@
+[tools]
+dotnet = "lts"
+
+[tasks.restore]
+description = "Restore NuGet packages for the solution"
+run = "dotnet restore Roxy.Samples.slnx"
+
+[tasks.build]
+description = "Build the solution in Debug"
+run = "dotnet build Roxy.Samples.slnx -c Debug"
+
+[tasks."build:release"]
+description = "Build the solution in Release"
+run = "dotnet build Roxy.Samples.slnx -c Release"
+
+[tasks.test]
+description = "Run all tests in Debug"
+run = "dotnet test --solution Roxy.Samples.slnx -c Debug -- --minimum-expected-tests 1"
+
+[tasks."test:release"]
+description = "Run all tests in Release"
+run = "dotnet test --solution Roxy.Samples.slnx -c Release -- --minimum-expected-tests 1"
+
+[tasks.inspectcode]
+description = "Run JetBrains InspectCode on the solution"
+run = "dotnet jb inspectcode Roxy.Samples.slnx --stdout --format=Text --no-build --properties:Configuration=Debug"
+
+[tasks.cleanupcode]
+description = "Run JetBrains CleanupCode (Full Cleanup) on the solution"
+run = "dotnet jb cleanupcode --profile=\"Built-in: Full Cleanup\" Roxy.Samples.slnx"
+
+[tasks."games:run"]
+description = "Run Roxy.Examples.Games.Wasm interactively for browser play"
+run = "dotnet run --project examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj -c Release"
+
+[tasks."games:wasm"]
+description = "Publish and smoke-test Roxy.Examples.Games.Wasm on Node.js"
+run = [
+  "dotnet publish examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj -c Release -o artifacts/wasm/games-browser-wasm",
+  "node artifacts/wasm/games-browser-wasm/wwwroot/main.mjs",
+]
+
+[tasks."games:wasm:aot"]
+description = "Publish and smoke-test Roxy.Examples.Games.Wasm with Emscripten AOT on Node.js"
+run = [
+  "dotnet publish examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj -c Release -p:WasmAot=true -o artifacts/wasm/games-browser-wasm-aot",
+  "node artifacts/wasm/games-browser-wasm-aot/wwwroot/main.mjs",
+]
+
+[tasks.validate]
+description = "Run inspectcode, cleanupcode, builds, and tests"
+run = [
+  { task = "build" },
+  { task = "inspectcode" },
+  { task = "cleanupcode" },
+  { task = "build:release" },
+  { task = "test" },
+  { task = "test:release" },
+]

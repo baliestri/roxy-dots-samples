@@ -1,0 +1,268 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_call:
+    inputs:
+      force_all:
+        description: "Run all validation jobs regardless of path filters"
+        required: false
+        type: boolean
+        default: false
+      target_ref:
+        description: "Explicit Git ref or commit SHA to validate"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      run_dotnet: ${{ inputs.force_all || steps.filter.outputs.dotnet == 'true' || steps.filter.outputs.workflows == 'true' }}
+      run_wasm: ${{ inputs.force_all || steps.filter.outputs.wasm == 'true' || steps.filter.outputs.workflows == 'true' }}
+      run_audit: ${{ inputs.force_all || steps.filter.outputs.dependencies == 'true' || steps.filter.outputs.workflows == 'true' }}
+    steps:
+      - name: Checkout repository
+        if: ${{ !inputs.force_all }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.target_ref }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Filter changed paths
+        id: filter
+        if: ${{ !inputs.force_all }}
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            dotnet:
+              - 'examples/**'
+              - 'tests/**'
+              - 'Roxy.Samples.slnx'
+              - 'Roxy.Samples.sln.DotSettings*'
+              - '.editorconfig'
+              - 'Directory.Build.props'
+              - 'Directory.Packages.props'
+              - 'global.json'
+              - 'dotnet-tools.json'
+              - 'NuGet.config'
+              - '**/packages.lock.json'
+            wasm:
+              - 'examples/**'
+              - 'Directory.Build.props'
+              - 'Directory.Packages.props'
+              - 'global.json'
+              - 'NuGet.config'
+              - '**/packages.lock.json'
+            dependencies:
+              - 'examples/**'
+              - 'tests/**'
+              - 'Directory.Build.props'
+              - 'Directory.Packages.props'
+              - 'global.json'
+              - 'NuGet.config'
+              - '**/packages.lock.json'
+            workflows:
+              - '.github/workflows/**'
+
+  code-quality:
+    name: Formatting & ReSharper inspection
+    needs: changes
+    if: needs.changes.outputs.run_dotnet == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.target_ref }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install WebAssembly workload
+        run: dotnet workload install wasm-tools
+
+      - name: Restore local .NET tools
+        run: dotnet tool restore
+
+      - name: Restore solution packages
+        run: dotnet restore Roxy.Samples.slnx --locked-mode
+
+      - name: Build solution (Debug)
+        run: dotnet build Roxy.Samples.slnx -c Debug --no-restore
+
+      - name: Run ReSharper InspectCode
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/inspection
+          dotnet jb inspectcode Roxy.Samples.slnx \
+            --output=artifacts/inspection/inspectcode.sarif \
+            --format=Sarif \
+            --no-build \
+            --properties:Configuration=Debug
+          issue_count=$(jq '[.runs[].results[]] | length' artifacts/inspection/inspectcode.sarif)
+          if [ "$issue_count" -ne 0 ]; then
+            jq -r '.runs[].results[] | "::error file=\(.locations[0].physicalLocation.artifactLocation.uri),line=\(.locations[0].physicalLocation.region.startLine // 1)::[\(.ruleId)] \(.message.text)"' \
+              artifacts/inspection/inspectcode.sarif
+            echo "InspectCode reported ${issue_count} finding(s)." >&2
+            exit 1
+          fi
+
+      - name: Verify ReSharper CleanupCode formatting
+        run: |
+          set -euo pipefail
+          dotnet jb cleanupcode --profile="Built-in: Full Cleanup" Roxy.Samples.slnx
+          git diff --exit-code
+
+  verify:
+    name: Build & unit tests (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.run_dotnet == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+          - os: ubuntu-24.04
+          - os: ubuntu-24.04-arm
+          - os: macos-15
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.target_ref }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install WebAssembly workload
+        run: dotnet workload install wasm-tools
+
+      - name: Restore solution packages
+        run: dotnet restore Roxy.Samples.slnx --locked-mode
+
+      - name: Build solution (Release)
+        run: dotnet build Roxy.Samples.slnx -c Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test --solution Roxy.Samples.slnx -c Release --no-build -- --minimum-expected-tests 1
+
+  wasm:
+    name: WebAssembly Node.js smokes
+    needs: changes
+    if: needs.changes.outputs.run_wasm == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.target_ref }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      - name: Install WebAssembly workload
+        run: dotnet workload install wasm-tools
+
+      - name: Restore WebAssembly showcase project
+        run: dotnet restore examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj --locked-mode
+
+      - name: Publish and execute WASM smoke
+        run: |
+          set -euo pipefail
+          dotnet publish examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj \
+            -c Release \
+            --no-restore \
+            -o artifacts/wasm/games-browser-wasm
+          node artifacts/wasm/games-browser-wasm/wwwroot/main.mjs
+
+      - name: Publish and execute WASM AOT smoke
+        run: |
+          set -euo pipefail
+          dotnet publish examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj \
+            -c Release \
+            --no-restore \
+            -p:WasmAot=true \
+            -o artifacts/wasm/games-browser-wasm-aot
+          node artifacts/wasm/games-browser-wasm-aot/wwwroot/main.mjs
+
+  dependency-audit:
+    name: NuGet vulnerability audit
+    needs: changes
+    if: needs.changes.outputs.run_audit == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.target_ref }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install WebAssembly workload
+        run: dotnet workload install wasm-tools
+
+      - name: Restore solution packages
+        run: dotnet restore Roxy.Samples.slnx --locked-mode
+
+      - name: Check NuGet dependencies for known vulnerabilities
+        run: |
+          set -euo pipefail
+          report_path="$RUNNER_TEMP/vulnerable-packages.json"
+          dotnet list Roxy.Samples.slnx package --vulnerable --include-transitive --format json > "$report_path"
+          vuln_count=$(jq '[.projects[]?.frameworks[]? | (.topLevelPackages[]?, .transitivePackages[]?) | select(.vulnerabilities != null and (.vulnerabilities | length > 0))] | length' "$report_path")
+          if [ "$vuln_count" -ne 0 ]; then
+            cat "$report_path" >&2
+            echo "::error::Found ${vuln_count} vulnerable package reference(s)."
+            exit 1
+          fi
