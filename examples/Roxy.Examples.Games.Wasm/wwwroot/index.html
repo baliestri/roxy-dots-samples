@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Roxy DOTS · WebAssembly Mini-Games Showcase</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">ROXY</span>
+      <span class="brand-sub">DOTS · net10.0 browser-wasm</span>
+    </div>
+    <nav id="game-tabs" class="tabs" aria-label="Mini-games"></nav>
+    <div class="transport">
+      <button id="btn-pause" type="button" class="btn">Pause</button>
+      <button id="btn-reset" type="button" class="btn btn-accent">Reset</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-column">
+      <div class="action-bar">
+        <div id="action-buttons" class="action-buttons"></div>
+        <div id="status-pill" class="status-pill">Playing</div>
+      </div>
+      <div class="canvas-frame">
+        <canvas id="arena" width="960" height="540"></canvas>
+      </div>
+      <p id="controls-hint" class="controls-hint"></p>
+    </section>
+
+    <aside class="inspector">
+      <div class="panel">
+        <h2 id="game-title">Loading...</h2>
+        <p id="game-genre" class="muted"></p>
+        <p id="game-summary" class="summary"></p>
+      </div>
+
+      <div class="panel">
+        <h3>ECS Live Telemetry</h3>
+        <dl class="metrics-grid">
+          <div>
+            <dt>Score</dt><dd id="m-score">0</dd>
+          </div>
+          <div>
+            <dt>Step</dt><dd id="m-step">0.00 ms</dd>
+          </div>
+          <div>
+            <dt>Entities</dt><dd id="m-entities">0</dd>
+          </div>
+          <div>
+            <dt>Archetypes</dt><dd id="m-archetypes">0</dd>
+          </div>
+          <div>
+            <dt>Chunks</dt><dd id="m-chunks">0</dd>
+          </div>
+          <div>
+            <dt>Native Bytes</dt><dd id="m-native">0 B</dd>
+          </div>
+          <div>
+            <dt>Cmds Applied</dt><dd id="m-cmds">0</dd>
+          </div>
+          <div>
+            <dt>Snapshot</dt><dd id="m-snapshot">0 B</dd>
+          </div>
+          <div>
+            <dt>Workers</dt><dd id="m-workers">0</dd>
+          </div>
+          <div>
+            <dt>Render Prims</dt><dd id="m-prims">0</dd>
+          </div>
+        </dl>
+        <p id="m-detail" class="detail"></p>
+      </div>
+
+      <div class="panel">
+        <h3>Roxy.Entities APIs</h3>
+        <div id="feature-badges" class="badges"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+<script type="module" src="main.mjs"></script>
+</body>
+</html>
