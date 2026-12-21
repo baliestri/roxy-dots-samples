@@ -72,6 +72,11 @@ fn vs_main(
 
 @fragment
 fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
+  let proj = in.shadowPos.xyz / max(in.shadowPos.w, 0.0001);
+  let uv = vec2<f32>(proj.x * 0.5 + 0.5, -proj.y * 0.5 + 0.5);
+  let inBounds = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+  let shadow = textureSampleCompare(shadowMap, shadowSampler, clamp(uv, vec2<f32>(0.0), vec2<f32>(1.0)), proj.z - 0.0018);
+
   if ((in.flags & 8u) != 0u) {
     let pulse = 0.5 + 0.14 * sin(frame.env0.y * 5.0);
     return vec4<f32>(0.22, 0.92, 0.45, pulse);
@@ -83,11 +88,6 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
 
   let sunDir = normalize(frame.env1.xyz);
   let ndl = max(dot(in.normal, sunDir), 0.0);
-
-  let proj = in.shadowPos.xyz / max(in.shadowPos.w, 0.0001);
-  let uv = vec2<f32>(proj.x * 0.5 + 0.5, -proj.y * 0.5 + 0.5);
-  let inBounds = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
-  let shadow = textureSampleCompare(shadowMap, shadowSampler, clamp(uv, vec2<f32>(0.0), vec2<f32>(1.0)), proj.z - 0.0018);
   let shadowFactor = mix(1.0, shadow, inBounds);
 
   var lit = in.color * (frame.env3.rgb * frame.env2.w + frame.env2.rgb * frame.env1.w * ndl * shadowFactor);
