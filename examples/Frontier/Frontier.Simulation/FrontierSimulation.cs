@@ -3,6 +3,7 @@
 
 using System.Diagnostics;
 using Frontier.Simulation.Components;
+using Frontier.Simulation.Economy;
 using Frontier.Simulation.Generation;
 using Frontier.Simulation.Systems;
 using Frontier.Simulation.World;
@@ -15,6 +16,7 @@ public sealed class FrontierSimulation : IDisposable {
 
   private readonly Runtime _runtime;
   private float _accumulator;
+  private BuildingSystems _buildings = null!;
   private CommandBuffer _commands = null!;
   private ColonySystems.ColonyTaskDirector _director = null!;
   private bool _disposed;
@@ -33,6 +35,8 @@ public sealed class FrontierSimulation : IDisposable {
 
   public TerrainGrid Terrain { get; private set; } = null!;
 
+  public TerrainOccupancy Occupancy { get; private set; } = null!;
+
   public WorkerPool Workers { get; }
 
   public double LastStepMs { get; private set; }
@@ -46,6 +50,7 @@ public sealed class FrontierSimulation : IDisposable {
     _disposed = true;
     _commands.Dispose();
     World.Dispose();
+    Occupancy.Dispose();
     Terrain.Dispose();
   }
 
@@ -65,9 +70,50 @@ public sealed class FrontierSimulation : IDisposable {
     ObjectDisposedException.ThrowIf(_disposed, this);
     _commands.Dispose();
     World.Dispose();
+    Occupancy.Dispose();
     Terrain.Dispose();
     _accumulator = 0f;
     InitializeWorld(seed);
+  }
+
+  public PlacementResult ValidatePlacement(BuildingKind kind, int gx, int gz) {
+    ObjectDisposedException.ThrowIf(_disposed, this);
+    return BuildingPlacementService.ValidatePlacement(World, Terrain, Occupancy, kind, gx, gz);
+  }
+
+  public bool TryPlaceBuilding(BuildingKind kind, int gx, int gz) {
+    ObjectDisposedException.ThrowIf(_disposed, this);
+    var placed = BuildingPlacementService.PlaceBuilding(World, Terrain, Occupancy, _commands, kind, gx, gz);
+    if (placed) {
+      FlushCommands();
+    }
+
+    return placed;
+  }
+
+  public bool TryUpgradeBuilding(Entity entity) {
+    ObjectDisposedException.ThrowIf(_disposed, this);
+    return BuildingPlacementService.StartUpgrade(World, entity);
+  }
+
+  public bool TryDemolishBuilding(Entity entity) {
+    ObjectDisposedException.ThrowIf(_disposed, this);
+    var removed = BuildingPlacementService.DemolishBuilding(World, Occupancy, _commands, entity);
+    if (removed) {
+      FlushCommands();
+      RecalculateColonyModifiers();
+    }
+
+    return removed;
+  }
+
+  public int GetBuildingCount() {
+    ObjectDisposedException.ThrowIf(_disposed, this);
+    var total = 0;
+    using var scope = World.Query().All<BuildingTag>().Prepare().Read();
+    foreach (var chunk in scope) total += chunk.Entities.Length;
+
+    return total;
   }
 
   public void Step(float frameDeltaTime) {
@@ -104,8 +150,15 @@ public sealed class FrontierSimulation : IDisposable {
   private void InitializeWorld(uint seed) {
     _revision++;
     (World, Terrain) = FrontierWorldFactory.CreateAndSeed(_runtime, seed, Workers, _revision);
+    Occupancy = new TerrainOccupancy(Terrain.Width, Terrain.Height);
+    Occupancy.Rebuild(World, Terrain);
+    BindWorldSystems();
+  }
+
+  private void BindWorldSystems() {
     _commands = World.CreateCommandBuffer();
     _director = new ColonySystems.ColonyTaskDirector(World, Terrain, _commands);
+    _buildings = new BuildingSystems(World, Terrain);
     _schedule = World.Schedule()
       .Group("Env", static g => g.Add<EnvironmentSystems.ResourceRegenerationSystem>())
       .Group("Colony", static g => g.Add<ColonySystems.NeedsDecaySystem>())
@@ -116,8 +169,12 @@ public sealed class FrontierSimulation : IDisposable {
     EnvironmentSystems.AdvanceClockAndWeather(World);
     _schedule.Run();
     _director.Run(FIXED_DT);
+    _buildings.Run(FIXED_DT);
     _director.StepMovement(FIXED_DT);
+    FlushCommands();
+  }
 
+  private void FlushCommands() {
     _lastPendingCommands = _commands.GetStatistics().Count;
     if (_lastPendingCommands > 0) {
       var result = _commands.Playback();
@@ -125,5 +182,15 @@ public sealed class FrontierSimulation : IDisposable {
     }
 
     _commands.Reset();
+  }
+
+  private void RecalculateColonyModifiers() {
+    ColonyStockpile stockpile;
+    using (var read = World.Read()) {
+      stockpile = read.Resource<ColonyStockpile>();
+    }
+
+    _buildings.RecalculateModifiers(ref stockpile);
+    World.SetResource(in stockpile);
   }
 }

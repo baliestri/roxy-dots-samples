@@ -238,54 +238,90 @@ public static class FrontierWorldFactory {
     write.SetEnabled<SelectedFlag>(entity, false);
   }
 
+  public static void SpawnColonist(
+    Roxy.Entities.World world,
+    TerrainGrid terrain,
+    float x,
+    float z,
+    float yaw,
+    OccupationKind occupation,
+    int nameId,
+    uint traitSeed) {
+    ArgumentNullException.ThrowIfNull(world);
+    ArgumentNullException.ThrowIfNull(terrain);
+
+    var wy = terrain.SampleHeight(x, z);
+    var colonist = world.Create();
+    world.Add<ColonistTag>(colonist);
+    world.Add(colonist, new WorldPose {
+      X = x,
+      Y = wy,
+      Z = z,
+      Yaw = yaw,
+      ScaleX = 1f,
+      ScaleY = 1f,
+      ScaleZ = 1f
+    });
+    world.Add(colonist, new MoveVelocity { Speed = 4.6f });
+    world.Add(colonist, new RenderVisual {
+      MeshId = (uint)MeshKind.Colonist,
+      MaterialId = 3u,
+      TintRgba = ResolveOccupationTint(occupation),
+      VisualFlags = 0u
+    });
+    world.Add(colonist, new ColonistProfile {
+      NameId = nameId,
+      Occupation = occupation,
+      TraitSeed = traitSeed
+    });
+    world.Add(colonist, new ColonistNeeds { Energy = 1f, Hunger = 1f });
+    world.Add(colonist, new ColonistTask { State = TaskState.Idle });
+    world.Add(colonist, new CarryLoad { Kind = ResourceKind.None, Amount = 0, MaxCarry = 5 });
+    world.Add(colonist, new Health { Current = 100f, Max = 100f });
+    world.Add<SelectedFlag>(colonist);
+
+    using var write = world.Write();
+    write.SetEnabled<SelectedFlag>(colonist, false);
+  }
+
+  private static uint ResolveOccupationTint(OccupationKind occupation)
+    => occupation switch {
+      OccupationKind.Woodcutter => PackRgba(212, 132, 74),
+      OccupationKind.Miner => PackRgba(108, 152, 206),
+      OccupationKind.Gatherer => PackRgba(118, 176, 108),
+      OccupationKind.Builder => PackRgba(230, 178, 68),
+      OccupationKind.Artisan => PackRgba(168, 118, 210),
+      var _ => PackRgba(200, 200, 200)
+    };
+
   private static void SpawnColonists(
     Roxy.Entities.World world,
     TerrainGrid terrain,
     uint seed,
     float campX,
     float campZ) {
-    OccupationKind[] occupations = [OccupationKind.Woodcutter, OccupationKind.Miner, OccupationKind.Gatherer];
-    uint[] tints = [PackRgba(212, 132, 74), PackRgba(108, 152, 206), PackRgba(118, 176, 108)];
+    OccupationKind[] occupations = [
+      OccupationKind.Woodcutter,
+      OccupationKind.Miner,
+      OccupationKind.Gatherer,
+      OccupationKind.Builder,
+      OccupationKind.Woodcutter,
+      OccupationKind.Miner,
+      OccupationKind.Gatherer,
+      OccupationKind.Builder,
+      OccupationKind.Woodcutter,
+      OccupationKind.Miner,
+      OccupationKind.Gatherer,
+      OccupationKind.Artisan
+    ];
 
     for (var i = 0; i < INITIAL_COLONISTS; i++) {
       var angle = i * (MathF.Tau / INITIAL_COLONISTS);
       var radius = 3.2f + i % 3 * 0.9f;
       var wx = campX + MathF.Cos(angle) * radius;
       var wz = campZ + MathF.Sin(angle) * radius;
-      var wy = terrain.SampleHeight(wx, wz);
-      var occIdx = i % occupations.Length;
-
-      var colonist = world.Create();
-      world.Add<ColonistTag>(colonist);
-      world.Add(colonist, new WorldPose {
-        X = wx,
-        Y = wy,
-        Z = wz,
-        Yaw = angle,
-        ScaleX = 1f,
-        ScaleY = 1f,
-        ScaleZ = 1f
-      });
-      world.Add(colonist, new MoveVelocity { Speed = 4.6f });
-      world.Add(colonist, new RenderVisual {
-        MeshId = (uint)MeshKind.Colonist,
-        MaterialId = 3u,
-        TintRgba = tints[occIdx],
-        VisualFlags = 0u
-      });
-      world.Add(colonist, new ColonistProfile {
-        NameId = i + 1,
-        Occupation = occupations[occIdx],
-        TraitSeed = seed ^ (uint)(i * 7919 + 1)
-      });
-      world.Add(colonist, new ColonistNeeds { Energy = 1f, Hunger = 1f });
-      world.Add(colonist, new ColonistTask { State = TaskState.Idle });
-      world.Add(colonist, new CarryLoad { Kind = ResourceKind.None, Amount = 0, MaxCarry = 5 });
-      world.Add(colonist, new Health { Current = 100f, Max = 100f });
-      world.Add<SelectedFlag>(colonist);
-
-      using var write = world.Write();
-      write.SetEnabled<SelectedFlag>(colonist, false);
+      SpawnColonist(world, terrain, wx, wz, angle, occupations[i % occupations.Length], i + 1,
+        seed ^ (uint)(i * 7919 + 1));
     }
   }
 }
