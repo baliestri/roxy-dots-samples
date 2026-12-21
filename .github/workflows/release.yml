@@ -3,17 +3,19 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: "Release tag in vX.Y.Z format (e.g. v0.1.0)"
-        required: true
-        type: string
+      deploy_pages:
+        description: "Publish WebAssembly showcase to GitHub Pages"
+        required: false
+        type: boolean
+        default: true
       wasm_aot:
-        description: "Compile the GitHub Pages WebAssembly bundle with Emscripten AOT"
+        description: "Compile the WebAssembly bundle with Emscripten AOT"
         required: false
         type: boolean
         default: true
   push:
     tags:
+      - "build-[0-9]+"
       - "v[0-9]+.[0-9]+.[0-9]+"
 
 permissions:
@@ -25,12 +27,13 @@ concurrency:
 
 jobs:
   preflight:
-    name: Validate release target
+    name: Resolve release metadata
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
       version: ${{ steps.check.outputs.version }}
       target_ref: ${{ steps.check.outputs.target_ref }}
+      deploy_pages: ${{ steps.check.outputs.deploy_pages }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,54 +42,40 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
-      - name: Validate version format and Git references
+      - name: Resolve release tag and Git references
         id: check
         env:
           EVENT_NAME: ${{ github.event_name }}
-          INPUT_VERSION: ${{ inputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
+          INPUT_DEPLOY_PAGES: ${{ inputs.deploy_pages }}
           REF_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            version="$INPUT_VERSION"
-          else
-            version="$REF_NAME"
-          fi
-
-          semver_regex='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
-          if [[ ! "$version" =~ $semver_regex ]]; then
-            echo "::error::Invalid release version '${version}'. Expected strict vX.Y.Z format (e.g. v0.1.0)."
-            exit 1
-          fi
-
           git fetch origin +refs/heads/main:refs/remotes/origin/main +refs/heads/develop:refs/remotes/origin/develop --tags
 
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            version="build-${RUN_NUMBER}"
             if git rev-parse -q --verify "refs/tags/${version}" >/dev/null; then
               echo "::error::Tag '${version}' already exists."
               exit 1
             fi
 
-            latest_tag=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | grep -E "$semver_regex" | sort -V | tail -n 1 || true)
-            if [ -n "$latest_tag" ]; then
-              highest=$(printf '%s\n%s\n' "${latest_tag#v}" "${version#v}" | sort -V | tail -n 1)
-              if [ "$highest" != "${version#v}" ] || [ "$latest_tag" = "$version" ]; then
-                echo "::error::Requested version '${version}' must be strictly newer than latest release tag '${latest_tag}'."
-                exit 1
-              fi
-            fi
-
             target_ref=$(git rev-parse origin/develop)
+            deploy_pages="$INPUT_DEPLOY_PAGES"
           else
+            version="$REF_NAME"
             if ! git rev-parse -q --verify "refs/tags/${version}" >/dev/null; then
               echo "::error::Tag '${version}' was not found in repository."
               exit 1
             fi
+
             target_ref="refs/tags/${version}"
+            deploy_pages="true"
           fi
 
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "target_ref=${target_ref}" >> "$GITHUB_OUTPUT"
+          echo "deploy_pages=${deploy_pages}" >> "$GITHUB_OUTPUT"
 
   validate:
     name: Full pre-release validation
@@ -181,16 +170,15 @@ jobs:
           VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           set -euo pipefail
-          git_describe=$(git describe --tags --long --match "v*" --always)
-          case "$git_describe" in
-            "${VERSION}-0-g"*) ;;
-            *)
-              echo "::error::HEAD git describe ('${git_describe}') does not sit at '${VERSION}-0-g<sha>'."
-              exit 1
-              ;;
-          esac
+          tag_commit=$(git rev-parse "refs/tags/${VERSION}^{commit}")
+          head_commit=$(git rev-parse HEAD)
+          if [ "$tag_commit" != "$head_commit" ]; then
+            echo "::error::HEAD ('${head_commit}') does not match tag '${VERSION}' ('${tag_commit}')."
+            exit 1
+          fi
 
       - name: Configure GitHub Pages
+        if: needs.preflight.outputs.deploy_pages == 'true'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Setup .NET SDK
@@ -247,6 +235,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload GitHub Pages artifact
+        if: needs.preflight.outputs.deploy_pages == 'true'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: artifacts/wasm/site/wwwroot
@@ -257,6 +246,7 @@ jobs:
     needs:
       - preflight
       - package-wasm
+    if: needs.preflight.outputs.deploy_pages == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
@@ -282,6 +272,11 @@ jobs:
       - preflight
       - package-wasm
       - deploy-pages
+    if: >-
+      always() &&
+      needs.preflight.result == 'success' &&
+      needs.package-wasm.result == 'success' &&
+      (needs.deploy-pages.result == 'success' || needs.deploy-pages.result == 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
