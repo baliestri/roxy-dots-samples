@@ -1,0 +1,333 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag in vX.Y.Z format (e.g. v0.1.0)"
+        required: true
+        type: string
+      wasm_aot:
+        description: "Compile the GitHub Pages WebAssembly bundle with Emscripten AOT"
+        required: false
+        type: boolean
+        default: true
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Validate release target
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      target_ref: ${{ steps.check.outputs.target_ref }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Validate version format and Git references
+        id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            version="$INPUT_VERSION"
+          else
+            version="$REF_NAME"
+          fi
+
+          semver_regex='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          if [[ ! "$version" =~ $semver_regex ]]; then
+            echo "::error::Invalid release version '${version}'. Expected strict vX.Y.Z format (e.g. v0.1.0)."
+            exit 1
+          fi
+
+          git fetch origin +refs/heads/main:refs/remotes/origin/main +refs/heads/develop:refs/remotes/origin/develop --tags
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if git rev-parse -q --verify "refs/tags/${version}" >/dev/null; then
+              echo "::error::Tag '${version}' already exists."
+              exit 1
+            fi
+
+            latest_tag=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | grep -E "$semver_regex" | sort -V | tail -n 1 || true)
+            if [ -n "$latest_tag" ]; then
+              highest=$(printf '%s\n%s\n' "${latest_tag#v}" "${version#v}" | sort -V | tail -n 1)
+              if [ "$highest" != "${version#v}" ] || [ "$latest_tag" = "$version" ]; then
+                echo "::error::Requested version '${version}' must be strictly newer than latest release tag '${latest_tag}'."
+                exit 1
+              fi
+            fi
+
+            target_ref=$(git rev-parse origin/develop)
+          else
+            if ! git rev-parse -q --verify "refs/tags/${version}" >/dev/null; then
+              echo "::error::Tag '${version}' was not found in repository."
+              exit 1
+            fi
+            target_ref="refs/tags/${version}"
+          fi
+
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "target_ref=${target_ref}" >> "$GITHUB_OUTPUT"
+
+  validate:
+    name: Full pre-release validation
+    needs: preflight
+    uses: ./.github/workflows/ci.yml
+    with:
+      force_all: true
+      target_ref: ${{ needs.preflight.outputs.target_ref }}
+
+  prepare:
+    name: Git Flow release (${{ needs.preflight.outputs.version }})
+    if: github.event_name == 'workflow_dispatch'
+    needs:
+      - preflight
+      - validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: true
+
+      - name: Execute Git Flow release branch, merge, tag, and atomic push
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+          EXPECTED_DEVELOP_SHA: ${{ needs.preflight.outputs.target_ref }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git fetch origin +refs/heads/main:refs/remotes/origin/main +refs/heads/develop:refs/remotes/origin/develop --tags
+
+          current_develop_sha=$(git rev-parse origin/develop)
+          if [ "$current_develop_sha" != "$EXPECTED_DEVELOP_SHA" ]; then
+            echo "::error::Branch 'develop' advanced from '${EXPECTED_DEVELOP_SHA}' to '${current_develop_sha}' during validation. Re-run the release workflow so the new commits are validated."
+            exit 1
+          fi
+
+          if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then
+            echo "::error::Tag '${VERSION}' already exists."
+            exit 1
+          fi
+
+          git checkout -B "release/${VERSION}" "$EXPECTED_DEVELOP_SHA"
+          git commit --allow-empty -m "chore(release): prepare for ${VERSION}"
+          git push -u origin "release/${VERSION}" --force-with-lease
+
+          git checkout -B main origin/main
+          git merge --no-ff "release/${VERSION}" -m "chore(release): merge branch 'release/${VERSION}' into main"
+
+          git tag -a "${VERSION}" -m "Release ${VERSION}"
+
+          git checkout -B develop origin/develop
+          git merge --no-ff "${VERSION}" -m "chore(release): back-merge ${VERSION} into develop"
+
+          git push --atomic origin main develop "refs/tags/${VERSION}" ":refs/heads/release/${VERSION}"
+
+  package-wasm:
+    name: Build WebAssembly bundle (${{ needs.preflight.outputs.version }})
+    needs:
+      - preflight
+      - validate
+      - prepare
+    if: >-
+      always() &&
+      needs.preflight.result == 'success' &&
+      needs.validate.result == 'success' &&
+      (github.event_name == 'push' || needs.prepare.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - name: Checkout tagged release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ needs.preflight.outputs.version }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Verify HEAD sits on release tag
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          set -euo pipefail
+          git_describe=$(git describe --tags --long --match "v*" --always)
+          case "$git_describe" in
+            "${VERSION}-0-g"*) ;;
+            *)
+              echo "::error::HEAD git describe ('${git_describe}') does not sit at '${VERSION}-0-g<sha>'."
+              exit 1
+              ;;
+          esac
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      - name: Install WebAssembly workload
+        run: dotnet workload install wasm-tools
+
+      - name: Restore WebAssembly showcase project
+        run: dotnet restore examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj --locked-mode
+
+      - name: Publish and smoke-test WebAssembly showcase
+        id: build_site
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+          WASM_AOT: ${{ github.event_name != 'workflow_dispatch' || inputs.wasm_aot }}
+        run: |
+          set -euo pipefail
+          rm -rf artifacts/wasm/site artifacts/release
+          mkdir -p artifacts/release
+
+          aot_prop="false"
+          if [ "$WASM_AOT" = "true" ]; then
+            aot_prop="true"
+          fi
+
+          dotnet publish examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj \
+            -c Release \
+            --no-restore \
+            -p:WasmAot="$aot_prop" \
+            -o artifacts/wasm/site
+
+          node artifacts/wasm/site/wwwroot/main.mjs
+
+          touch artifacts/wasm/site/wwwroot/.nojekyll
+          chmod -R u+rwX,go+rX artifacts/wasm/site/wwwroot
+
+          archive_name="roxy-dots-samples-${VERSION}-browser-wasm.tar.gz"
+          tar -C artifacts/wasm/site/wwwroot -czf "artifacts/release/${archive_name}" .
+          echo "archive_name=${archive_name}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release archive artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wasm-release-archive-${{ needs.preflight.outputs.version }}
+          path: artifacts/release/${{ steps.build_site.outputs.archive_name }}
+          if-no-files-found: error
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: artifacts/wasm/site/wwwroot
+          include-hidden-files: true
+
+  deploy-pages:
+    name: Deploy to GitHub Pages (${{ needs.preflight.outputs.version }})
+    needs:
+      - preflight
+      - package-wasm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy artifact to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  github-release:
+    name: Create GitHub Release (${{ needs.preflight.outputs.version }})
+    needs:
+      - preflight
+      - package-wasm
+      - deploy-pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download release archive artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wasm-release-archive-${{ needs.preflight.outputs.version }}
+          path: artifacts/release
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          PAGE_URL: ${{ needs.deploy-pages.outputs.page_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          archive_path="artifacts/release/roxy-dots-samples-${VERSION}-browser-wasm.tar.gz"
+          if [ ! -f "$archive_path" ]; then
+            echo "::error::Expected release archive '${archive_path}' was not found."
+            ls -la artifacts/release >&2 || true
+            exit 1
+          fi
+
+          notes_header=""
+          if [ -n "$PAGE_URL" ]; then
+            notes_header="Live WebAssembly showcase: ${PAGE_URL}"
+          fi
+
+          if gh release view "$VERSION" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$VERSION" "$archive_path" --repo "$REPO" --clobber
+          else
+            if [ -n "$notes_header" ]; then
+              gh release create "$VERSION" "$archive_path" \
+                --repo "$REPO" \
+                --title "$VERSION" \
+                --generate-notes \
+                --notes "$notes_header" \
+                --verify-tag
+            else
+              gh release create "$VERSION" "$archive_path" \
+                --repo "$REPO" \
+                --title "$VERSION" \
+                --generate-notes \
+                --verify-tag
+            fi
+          fi
