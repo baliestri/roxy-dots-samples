@@ -44,6 +44,53 @@ internal static partial class FrontierBridge {
     => _host?.SelectByPickingId(unchecked((uint)pickingId));
 
   [JSExport]
+  internal static string GetBuildingCatalogJson() {
+    if (_host is null) {
+      return "[]";
+    }
+
+    _jsonBuffer.Clear();
+    _host.WriteBuildingCatalogJson(_jsonBuffer);
+    return Encoding.UTF8.GetString(_jsonBuffer.WrittenSpan);
+  }
+
+  [JSExport]
+  internal static string ValidatePlacementJson(int kind, int gx, int gz) {
+    if (_host is null) {
+      return "{\"valid\":false,\"reason\":\"Host not initialized\",\"worldX\":0,\"worldY\":0,\"worldZ\":0}";
+    }
+
+    _jsonBuffer.Clear();
+    _host.WritePlacementValidationJson(_jsonBuffer, kind, gx, gz);
+    return Encoding.UTF8.GetString(_jsonBuffer.WrittenSpan);
+  }
+
+  [JSExport]
+  internal static bool PlaceBuilding(int kind, int gx, int gz)
+    => _host is not null && _host.TryPlaceBuilding(kind, gx, gz);
+
+  [JSExport]
+  internal static bool UpgradeSelectedBuilding()
+    => _host is not null && _host.TryUpgradeSelectedBuilding();
+
+  [JSExport]
+  internal static bool DemolishSelectedBuilding()
+    => _host is not null && _host.TryDemolishSelectedBuilding();
+
+  [JSExport]
+  internal static byte[] ExportSaveBytes()
+    => _host is null ? [] : _host.ExportSave();
+
+  [JSExport]
+  internal static string ImportSaveBytes(byte[] data) {
+    if (_host is null) {
+      return "Host not initialized";
+    }
+
+    return _host.TryLoadSave(data, out var error) ? string.Empty : error;
+  }
+
+  [JSExport]
   internal static int GetTerrainRevision()
     => _host is null ? 0 : unchecked((int)_host.GetTerrainRevision());
 
