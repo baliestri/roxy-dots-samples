@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frontier — Roxy DOTS 3D Isometric Colony Showcase</title>
+  </head>
+  <body>
+    <canvas id="viewport"></canvas>
+
+    <header class="hud-top">
+      <div class="brand">
+        <span class="brand-title">FRONTIER</span>
+        <span class="brand-sub">Roxy DOTS · WebGPU</span>
+      </div>
+
+      <div class="resources" id="hud-resources">
+        <div class="res-pill"><span class="res-label">Wood</span><strong id="r-wood">0</strong></div>
+        <div class="res-pill"><span class="res-label">Stone</span><strong id="r-stone">0</strong></div>
+        <div class="res-pill"><span class="res-label">Food</span><strong id="r-food">0</strong></div>
+        <div class="res-pill"><span class="res-label">Colonists</span><strong id="r-pop">0</strong></div>
+      </div>
+
+      <div class="clock-controls">
+        <span id="r-clock" class="clock-readout">Day 1 · 08:24 · Clear</span>
+        <button id="btn-pause" type="button" class="ctrl-btn">Pause</button>
+        <button id="btn-1x" type="button" class="ctrl-btn active">1x</button>
+        <button id="btn-2x" type="button" class="ctrl-btn">2x</button>
+        <button id="btn-4x" type="button" class="ctrl-btn">4x</button>
+        <button id="btn-seed" type="button" class="ctrl-btn accent">New Island</button>
+      </div>
+    </header>
+
+    <section id="selected-panel" class="selected-card hidden">
+      <h2 id="sel-title"></h2>
+      <p id="sel-subtitle" class="sel-sub"></p>
+      <p id="sel-detail" class="sel-detail"></p>
+    </section>
+
+    <aside id="f3-overlay" class="f3-overlay hidden">
+      <h3>Roxy DOTS Telemetry [F3]</h3>
+      <dl id="f3-grid" class="f3-grid"></dl>
+    </aside>
+
+    <div id="error-banner" class="error-banner hidden"></div>
+
+    <footer class="controls-bar">WASD/Arrows: Pan · Q/E: Rotate · Wheel: Zoom · Click: Select · F3: Telemetry</footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
