@@ -1,12 +1,15 @@
 // Copyright (c) Bruno Sales <me@baliestri.dev>. Licensed under the zlib/libpng License.
 // See the LICENSE file in the repository root for full license text.
 
+using System.Buffers;
 using System.Diagnostics;
 using Frontier.Simulation.Components;
 using Frontier.Simulation.Economy;
 using Frontier.Simulation.Generation;
+using Frontier.Simulation.Persistence;
 using Frontier.Simulation.Systems;
 using Frontier.Simulation.World;
+using Roxy.Entities.Serialization;
 
 namespace Frontier.Simulation;
 
@@ -74,6 +77,89 @@ public sealed class FrontierSimulation : IDisposable {
     Terrain.Dispose();
     _accumulator = 0f;
     InitializeWorld(seed);
+  }
+
+  public byte[] ExportSave() {
+    ObjectDisposedException.ThrowIf(_disposed, this);
+    var writer = new ArrayBufferWriter<byte>(16384);
+    FrontierSaveCodec.Encode(World, writer);
+    return writer.WrittenSpan.ToArray();
+  }
+
+  public bool TryLoadSave(ReadOnlySpan<byte> data, out string error) {
+    ObjectDisposedException.ThrowIf(_disposed, this);
+    if (!FrontierSaveCodec.TryDecode(data, out var _, out var payload, out error)) {
+      return false;
+    }
+
+    Roxy.Entities.World? nextWorld = null;
+    TerrainGrid? nextTerrain = null;
+    TerrainOccupancy? nextOccupancy = null;
+
+    try {
+      (nextWorld, nextTerrain, nextOccupancy) = RestoreWorldState(payload);
+    }
+    catch (Exception ex) {
+      nextOccupancy?.Dispose();
+      nextTerrain?.Dispose();
+      nextWorld?.Dispose();
+      error = $"Failed to restore world snapshot: {ex.Message}";
+      return false;
+    }
+
+    SwapWorldState(nextWorld, nextTerrain, nextOccupancy);
+    error = string.Empty;
+    return true;
+  }
+
+  private (Roxy.Entities.World World, TerrainGrid Terrain, TerrainOccupancy Occupancy) RestoreWorldState(
+    ReadOnlySpan<byte> payload) {
+    var nextWorld = _runtime.CreateWorld();
+    WorldSnapshot.Read(nextWorld, payload, new SnapshotOptions { IncludeResources = true });
+
+    IslandMetadata island;
+    ColonyStockpile stockpile;
+    using (var read = nextWorld.Read()) {
+      island = read.Resource<IslandMetadata>();
+      stockpile = read.Resource<ColonyStockpile>();
+    }
+
+    var nextRevision = _revision + 1u;
+    var (nextTerrain, _) = IslandGenerator.GenerateTerrain(island.Seed, Workers, island.Width, island.Height,
+      island.CellSize, nextRevision);
+    island.TerrainRevision = nextRevision;
+    nextWorld.SetResource(in island);
+
+    stockpile.CampEntity = ResolveCampEntity(nextWorld);
+    nextWorld.SetResource(in stockpile);
+
+    var nextOccupancy = new TerrainOccupancy(nextTerrain.Width, nextTerrain.Height);
+    nextOccupancy.Rebuild(nextWorld, nextTerrain);
+    return (nextWorld, nextTerrain, nextOccupancy);
+  }
+
+  private static Entity ResolveCampEntity(Roxy.Entities.World world) {
+    using var scope = world.Query().All<CampTag>().Prepare().Read();
+    foreach (var chunk in scope) return chunk.Entities[0];
+
+    return default;
+  }
+
+  private void SwapWorldState(
+    Roxy.Entities.World nextWorld,
+    TerrainGrid nextTerrain,
+    TerrainOccupancy nextOccupancy) {
+    _commands.Dispose();
+    World.Dispose();
+    Occupancy.Dispose();
+    Terrain.Dispose();
+
+    _revision++;
+    _accumulator = 0f;
+    World = nextWorld;
+    Terrain = nextTerrain;
+    Occupancy = nextOccupancy;
+    BindWorldSystems();
   }
 
   public PlacementResult ValidatePlacement(BuildingKind kind, int gx, int gz) {
