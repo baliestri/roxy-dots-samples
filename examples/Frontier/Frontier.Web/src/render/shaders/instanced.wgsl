@@ -72,6 +72,15 @@ fn vs_main(
 
 @fragment
 fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
+  if ((in.flags & 8u) != 0u) {
+    let pulse = 0.5 + 0.14 * sin(frame.env0.y * 5.0);
+    return vec4<f32>(0.22, 0.92, 0.45, pulse);
+  }
+  if ((in.flags & 16u) != 0u) {
+    let pulse = 0.5 + 0.14 * sin(frame.env0.y * 6.0);
+    return vec4<f32>(0.95, 0.25, 0.25, pulse);
+  }
+
   let sunDir = normalize(frame.env1.xyz);
   let ndl = max(dot(in.normal, sunDir), 0.0);
 
@@ -82,6 +91,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   let shadowFactor = mix(1.0, shadow, inBounds);
 
   var lit = in.color * (frame.env3.rgb * frame.env2.w + frame.env2.rgb * frame.env1.w * ndl * shadowFactor);
+  if ((in.flags & 4u) != 0u) {
+    lit = mix(lit, vec3<f32>(0.95, 0.78, 0.42), 0.22);
+  }
   if ((in.flags & 1u) != 0u) {
     lit = mix(lit, vec3<f32>(1.0, 0.88, 0.35), 0.42);
   }

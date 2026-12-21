@@ -45,6 +45,7 @@ export class WebGpuBackend implements IRenderBackend {
   private shadowInstancedPipeline!: GPURenderPipeline;
   private terrainPipeline!: GPURenderPipeline;
   private instancedPipeline!: GPURenderPipeline;
+  private ghostPipeline!: GPURenderPipeline;
   private waterPipeline!: GPURenderPipeline;
   private pickingPipeline!: GPURenderPipeline;
 
@@ -53,10 +54,14 @@ export class WebGpuBackend implements IRenderBackend {
   private terrainIndexCount = 0;
 
   private instanceBuffer: GPUBuffer | null = null;
+  private ghostInstanceBuffer!: GPUBuffer;
   private instanceCapacityBytes = 0;
   private lastBatches: readonly MeshBatchView[] = [];
 
   private readonly meshes = new Map<number, GpuMeshBuffers>();
+  private readonly ghostData = new ArrayBuffer(INSTANCE_STRIDE_BYTES);
+  private readonly ghostF32 = new Float32Array(this.ghostData);
+  private readonly ghostU32 = new Uint32Array(this.ghostData);
   private readonly uniformData = new ArrayBuffer(FRAME_UNIFORM_BYTES);
   private readonly uniformF32 = new Float32Array(this.uniformData);
   private readonly shadowUniformData = new Float32Array(20);
@@ -231,6 +236,33 @@ export class WebGpuBackend implements IRenderBackend {
     mainPass.setPipeline(this.waterPipeline);
     mainPass.setBindGroup(0, this.waterBindGroup);
     mainPass.draw(6);
+
+    if (frame.ghost) {
+      const ghostMesh = this.meshes.get(frame.ghost.meshId);
+      if (ghostMesh) {
+        this.ghostF32[0] = frame.ghost.worldX;
+        this.ghostF32[1] = frame.ghost.worldY;
+        this.ghostF32[2] = frame.ghost.worldZ;
+        this.ghostF32[3] = 0;
+        this.ghostF32[4] = 1;
+        this.ghostF32[5] = 1;
+        this.ghostF32[6] = 1;
+        this.ghostU32[7] = frame.ghost.valid ? 0x38ea73ff : 0xf24040ff;
+        this.ghostU32[8] = frame.ghost.meshId;
+        this.ghostU32[9] = 1;
+        this.ghostU32[10] = 0;
+        this.ghostU32[11] = frame.ghost.valid ? 8 : 16;
+        this.device.queue.writeBuffer(this.ghostInstanceBuffer, 0, this.ghostData);
+
+        mainPass.setPipeline(this.ghostPipeline);
+        mainPass.setBindGroup(0, this.frameBindGroup);
+        mainPass.setVertexBuffer(0, ghostMesh.vertexBuffer);
+        mainPass.setIndexBuffer(ghostMesh.indexBuffer, 'uint32');
+        mainPass.setVertexBuffer(1, this.ghostInstanceBuffer);
+        mainPass.drawIndexed(ghostMesh.indexCount, 1, 0, 0, 0);
+      }
+    }
+
     mainPass.end();
 
     this.device.queue.submit([encoder.finish()]);
@@ -306,6 +338,7 @@ export class WebGpuBackend implements IRenderBackend {
     this.terrainVertexBuffer?.destroy();
     this.terrainIndexBuffer?.destroy();
     this.instanceBuffer?.destroy();
+    this.ghostInstanceBuffer?.destroy();
     this.frameUniformBuffer?.destroy();
     this.shadowUniformBuffer?.destroy();
     this.pickingReadback?.destroy();
@@ -321,7 +354,7 @@ export class WebGpuBackend implements IRenderBackend {
   }
 
   private createStaticResources(catalog: IAssetCatalog): void {
-    for (const id of [1, 2, 3, 4, 5, 6]) {
+    for (const id of catalog.getMeshIds()) {
       const geom = catalog.getMesh(id);
       const vertexBuffer = this.device.createBuffer({
         size: geom.vertices.byteLength,
@@ -348,6 +381,11 @@ export class WebGpuBackend implements IRenderBackend {
       );
       this.meshes.set(id, { vertexBuffer, indexBuffer, indexCount: geom.indices.length });
     }
+
+    this.ghostInstanceBuffer = this.device.createBuffer({
+      size: INSTANCE_STRIDE_BYTES,
+      usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+    });
 
     this.shadowTexture = this.device.createTexture({
       size: { width: SHADOW_SIZE, height: SHADOW_SIZE },
@@ -472,6 +510,25 @@ export class WebGpuBackend implements IRenderBackend {
       fragment: { module: instModule, entryPoint: 'fs_main', targets: [{ format: this.format }] },
       primitive: { topology: 'triangle-list', cullMode: 'back' },
       depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' },
+    });
+    this.ghostPipeline = this.device.createRenderPipeline({
+      layout: frameLayout,
+      vertex: { module: instModule, entryPoint: 'vs_main', buffers: [meshVertexLayout, instanceBufferLayout] },
+      fragment: {
+        module: instModule,
+        entryPoint: 'fs_main',
+        targets: [
+          {
+            format: this.format,
+            blend: {
+              color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+              alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+            },
+          },
+        ],
+      },
+      primitive: { topology: 'triangle-list', cullMode: 'back' },
+      depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'less-equal' },
     });
 
     const waterModule = this.device.createShaderModule({ code: waterWgsl });

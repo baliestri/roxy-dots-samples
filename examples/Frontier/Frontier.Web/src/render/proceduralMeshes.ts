@@ -135,10 +135,23 @@ export class ProceduralAssetCatalog implements IAssetCatalog {
     this.meshes.set(4, this.buildCamp());
     this.meshes.set(5, this.buildColonist());
     this.meshes.set(6, this.buildGrass());
+    this.meshes.set(7, this.buildScaffold());
+    for (let lv = 1; lv <= 3; lv++) {
+      this.meshes.set(7 + lv, this.buildHouse(lv));
+      this.meshes.set(10 + lv, this.buildLumberMill(lv));
+      this.meshes.set(13 + lv, this.buildMasonry(lv));
+      this.meshes.set(16 + lv, this.buildBakery(lv));
+      this.meshes.set(19 + lv, this.buildWarehouse(lv));
+      this.meshes.set(22 + lv, this.buildMarket(lv));
+    }
   }
 
   getMesh(meshId: number): MeshGeometry {
     return this.meshes.get(meshId) ?? this.meshes.get(2)!;
+  }
+
+  getMeshIds(): readonly number[] {
+    return Array.from(this.meshes.keys());
   }
 
   private buildTree(): MeshGeometry {
@@ -187,6 +200,131 @@ export class ProceduralAssetCatalog implements IAssetCatalog {
     const v: number[] = [];
     const idx: number[] = [];
     createPyramid(0, 0, 0, 0.32, 0.55, 3, 1.0, v, idx);
+    return finalize(v, idx);
+  }
+
+  private buildScaffold(): MeshGeometry {
+    const v: number[] = [];
+    const idx: number[] = [];
+    createBox(0, 0.08, 0, 3.0, 0.16, 3.0, 0.65, v, idx);
+    const corners: Array<[number, number]> = [
+      [-1.25, -1.25],
+      [1.25, -1.25],
+      [-1.25, 1.25],
+      [1.25, 1.25],
+    ];
+    for (const [x, z] of corners) {
+      createBox(x, 1.1, z, 0.16, 2.0, 0.16, 0.85, v, idx);
+    }
+    createBox(0, 1.85, -1.25, 2.6, 0.14, 0.14, 0.92, v, idx);
+    createBox(0, 1.85, 1.25, 2.6, 0.14, 0.14, 0.92, v, idx);
+    createBox(-1.25, 1.85, 0, 0.14, 0.14, 2.6, 0.92, v, idx);
+    createBox(1.25, 1.85, 0, 0.14, 0.14, 2.6, 0.92, v, idx);
+    return finalize(v, idx);
+  }
+
+  private buildHouse(level: number): MeshGeometry {
+    const v: number[] = [];
+    const idx: number[] = [];
+    createBox(0, 0.1, 0, 3.0, 0.2, 3.0, 0.62, v, idx);
+    createBox(0, 0.9, 0, 2.1, 1.4, 1.8, 0.94, v, idx);
+    createPyramid(0, 1.6, 0, 1.65, 1.1, 4, 1.08, v, idx);
+    if (level >= 2) {
+      createBox(-1.15, 0.65, 0.2, 0.9, 0.9, 1.2, 0.88, v, idx);
+      createPyramid(-1.15, 1.1, 0.2, 0.78, 0.65, 4, 1.04, v, idx);
+    }
+    if (level >= 3) {
+      createBox(0.6, 1.9, -0.5, 0.4, 1.1, 0.4, 0.72, v, idx);
+      createBox(0, 2.15, 0.45, 0.7, 0.6, 0.7, 0.98, v, idx);
+      createPyramid(0, 2.45, 0.45, 0.6, 0.55, 4, 1.12, v, idx);
+    }
+    return finalize(v, idx);
+  }
+
+  private buildLumberMill(level: number): MeshGeometry {
+    const v: number[] = [];
+    const idx: number[] = [];
+    createBox(0, 0.1, 0, 3.2, 0.2, 3.0, 0.6, v, idx);
+    createBox(-0.2, 0.85, 0, 2.0, 1.3, 1.6, 0.9, v, idx);
+    createBox(-0.2, 1.62, 0, 2.2, 0.24, 1.85, 1.05, v, idx);
+    createBox(1.1, 0.42, 0.4, 0.7, 0.42, 1.2, 0.74, v, idx);
+    if (level >= 2) {
+      createBox(1.1, 0.82, 0.4, 0.55, 0.36, 1.0, 0.82, v, idx);
+      createBox(-0.4, 0.95, 1.1, 1.1, 1.5, 0.45, 0.96, v, idx);
+    }
+    if (level >= 3) {
+      createPyramid(-0.2, 1.74, 0, 1.35, 0.95, 4, 1.08, v, idx);
+      createBox(0.95, 1.05, -0.75, 0.8, 1.7, 0.8, 0.86, v, idx);
+    }
+    return finalize(v, idx);
+  }
+
+  private buildMasonry(level: number): MeshGeometry {
+    const v: number[] = [];
+    const idx: number[] = [];
+    createBox(0, 0.14, 0, 3.2, 0.28, 3.2, 0.72, v, idx);
+    createBox(-0.3, 0.85, -0.2, 1.8, 1.15, 1.8, 0.94, v, idx);
+    createBox(0.9, 0.55, 0.8, 0.75, 0.65, 0.75, 0.86, v, idx);
+    if (level >= 2) {
+      createBox(0.85, 1.5, -0.8, 0.3, 2.4, 0.3, 0.78, v, idx);
+      createBox(0.35, 2.55, -0.8, 1.2, 0.2, 0.25, 0.92, v, idx);
+    }
+    if (level >= 3) {
+      createBox(-0.3, 1.7, -0.2, 1.1, 0.6, 1.1, 1.02, v, idx);
+      createPyramid(-0.3, 2.0, -0.2, 0.82, 0.75, 4, 1.1, v, idx);
+    }
+    return finalize(v, idx);
+  }
+
+  private buildBakery(level: number): MeshGeometry {
+    const v: number[] = [];
+    const idx: number[] = [];
+    createBox(0, 0.1, 0, 3.0, 0.2, 3.0, 0.64, v, idx);
+    createBox(0, 0.8, 0, 2.0, 1.2, 1.9, 0.96, v, idx);
+    createPyramid(0, 1.4, 0, 1.5, 0.9, 4, 1.08, v, idx);
+    createBox(0.9, 1.15, -0.5, 0.48, 1.9, 0.48, 0.78, v, idx);
+    if (level >= 2) {
+      createBox(-1.1, 0.55, 0.4, 0.75, 0.75, 0.9, 0.9, v, idx);
+      createBox(0.9, 2.25, -0.5, 0.58, 0.3, 0.58, 0.84, v, idx);
+    }
+    if (level >= 3) {
+      createBox(0, 0.9, 1.1, 1.4, 1.1, 0.6, 1.02, v, idx);
+      createPyramid(0, 1.45, 1.1, 0.9, 0.65, 4, 1.12, v, idx);
+    }
+    return finalize(v, idx);
+  }
+
+  private buildWarehouse(level: number): MeshGeometry {
+    const v: number[] = [];
+    const idx: number[] = [];
+    createBox(0, 0.12, 0, 3.4, 0.24, 3.4, 0.6, v, idx);
+    createBox(0, 0.95, 0, 2.5, 1.45, 2.4, 0.92, v, idx);
+    createPyramid(0, 1.68, 0, 2.0, 0.95, 4, 1.02, v, idx);
+    if (level >= 2) {
+      createBox(1.3, 0.65, 0.8, 0.7, 0.8, 0.7, 0.85, v, idx);
+      createBox(-1.3, 0.65, -0.8, 0.7, 0.8, 0.7, 0.85, v, idx);
+    }
+    if (level >= 3) {
+      createBox(0, 1.9, 0, 1.4, 0.7, 1.4, 1.0, v, idx);
+      createPyramid(0, 2.25, 0, 1.15, 0.8, 4, 1.12, v, idx);
+    }
+    return finalize(v, idx);
+  }
+
+  private buildMarket(level: number): MeshGeometry {
+    const v: number[] = [];
+    const idx: number[] = [];
+    createBox(0, 0.1, 0, 3.4, 0.2, 3.4, 0.72, v, idx);
+    createBox(-0.7, 0.65, -0.4, 1.2, 0.9, 1.1, 0.95, v, idx);
+    createPyramid(-0.7, 1.1, -0.4, 0.95, 0.65, 4, 1.12, v, idx);
+    if (level >= 2) {
+      createBox(0.8, 0.65, 0.5, 1.2, 0.9, 1.1, 0.92, v, idx);
+      createPyramid(0.8, 1.1, 0.5, 0.95, 0.65, 4, 1.08, v, idx);
+    }
+    if (level >= 3) {
+      createBox(0, 1.25, 0, 1.1, 2.1, 1.1, 0.98, v, idx);
+      createPyramid(0, 2.3, 0, 1.05, 1.0, 6, 1.16, v, idx);
+    }
     return finalize(v, idx);
   }
 }

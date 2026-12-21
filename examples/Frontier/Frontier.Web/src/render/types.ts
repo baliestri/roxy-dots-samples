@@ -5,6 +5,15 @@ export interface MeshGeometry {
 
 export interface IAssetCatalog {
   getMesh(meshId: number): MeshGeometry;
+  getMeshIds(): readonly number[];
+}
+
+export interface GhostPreviewInput {
+  readonly meshId: number;
+  readonly worldX: number;
+  readonly worldY: number;
+  readonly worldZ: number;
+  readonly valid: boolean;
 }
 
 export interface MeshBatchView {
@@ -81,6 +90,7 @@ export interface RenderFrameInputs {
   readonly viewProj: Float32Array;
   readonly cameraPos: readonly [number, number, number];
   readonly targetPos: readonly [number, number, number];
+  readonly ghost?: GhostPreviewInput | null;
 }
 
 export interface IRenderBackend {
