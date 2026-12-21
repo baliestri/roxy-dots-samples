@@ -1,4 +1,11 @@
-import type { EnvironmentStateView, HudSnapshot, MeshBatchView, TelemetrySnapshot } from '../render/types';
+import type {
+  BuildingCatalogEntry,
+  EnvironmentStateView,
+  HudSnapshot,
+  MeshBatchView,
+  PlacementValidation,
+  TelemetrySnapshot,
+} from '../render/types';
 
 export const INSTANCE_STRIDE_BYTES = 48;
 export const INSTANCE_STRIDE_FLOATS = 12;
@@ -41,6 +48,13 @@ interface WasmBridgeExports {
   GetEnvironmentStateAddress(): number;
   GetHudSnapshotJson(): string;
   GetTelemetryJson(): string;
+  GetBuildingCatalogJson(): string;
+  ValidatePlacementJson(kind: number, gx: number, gz: number): string;
+  PlaceBuilding(kind: number, gx: number, gz: number): boolean;
+  UpgradeSelectedBuilding(): boolean;
+  DemolishSelectedBuilding(): boolean;
+  ExportSaveBytes(): Uint8Array;
+  ImportSaveBytes(data: Uint8Array): string;
   Shutdown(): void;
 }
 
@@ -158,6 +172,34 @@ export class FrontierClient {
 
   getTelemetrySnapshot(): TelemetrySnapshot {
     return JSON.parse(this.bridge.GetTelemetryJson()) as TelemetrySnapshot;
+  }
+
+  getBuildingCatalog(): BuildingCatalogEntry[] {
+    return JSON.parse(this.bridge.GetBuildingCatalogJson()) as BuildingCatalogEntry[];
+  }
+
+  validatePlacement(kind: number, gx: number, gz: number): PlacementValidation {
+    return JSON.parse(this.bridge.ValidatePlacementJson(kind, gx, gz)) as PlacementValidation;
+  }
+
+  placeBuilding(kind: number, gx: number, gz: number): boolean {
+    return this.bridge.PlaceBuilding(kind, gx, gz);
+  }
+
+  upgradeSelectedBuilding(): boolean {
+    return this.bridge.UpgradeSelectedBuilding();
+  }
+
+  demolishSelectedBuilding(): boolean {
+    return this.bridge.DemolishSelectedBuilding();
+  }
+
+  exportSaveBytes(): Uint8Array {
+    return Uint8Array.from(this.bridge.ExportSaveBytes());
+  }
+
+  importSaveBytes(bytes: Uint8Array): string {
+    return this.bridge.ImportSaveBytes(Uint8Array.from(bytes));
   }
 
   dispose(): void {

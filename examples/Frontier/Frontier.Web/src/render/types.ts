@@ -37,11 +37,50 @@ export interface EnvironmentStateView {
   readonly selectedPickingId: number;
 }
 
+export interface ResourceBundleDto {
+  readonly wood: number;
+  readonly stone: number;
+  readonly food: number;
+  readonly planks: number;
+  readonly cutStone: number;
+  readonly rations: number;
+}
+
+export interface BuildingTierDto {
+  readonly level: number;
+  readonly workSeconds: number;
+  readonly cost: ResourceBundleDto;
+}
+
+export interface BuildingCatalogEntry {
+  readonly kind: number;
+  readonly name: string;
+  readonly summary: string;
+  readonly halfExtentCells: number;
+  readonly tiers: readonly BuildingTierDto[];
+}
+
+export interface PlacementValidation {
+  readonly valid: boolean;
+  readonly reason: string;
+  readonly worldX: number;
+  readonly worldY: number;
+  readonly worldZ: number;
+}
+
 export interface SelectedEntityInfo {
   readonly kind: string;
   readonly title: string;
   readonly subtitle: string;
   readonly detail: string;
+  readonly buildingKind?: number;
+  readonly level?: number;
+  readonly maxLevel?: number;
+  readonly phase?: string;
+  readonly canUpgrade?: boolean;
+  readonly upgradeBlockedReason?: string;
+  readonly upgradeCost?: ResourceBundleDto | null;
+  readonly canDemolish?: boolean;
 }
 
 export interface HudSnapshot {
@@ -50,7 +89,14 @@ export interface HudSnapshot {
   readonly wood: number;
   readonly stone: number;
   readonly food: number;
+  readonly planks: number;
+  readonly cutStone: number;
+  readonly rations: number;
+  readonly storageCap: number;
+  readonly populationCap: number;
+  readonly marketBonusPct: number;
   readonly colonists: number;
+  readonly buildings: number;
   readonly day: number;
   readonly timeOfDay: number;
   readonly paused: boolean;
