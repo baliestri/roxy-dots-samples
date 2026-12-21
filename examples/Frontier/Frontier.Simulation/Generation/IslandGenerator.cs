@@ -18,6 +18,18 @@ public static class IslandGenerator {
     int height = DEFAULT_SIZE,
     float cellSize = DEFAULT_CELL_SIZE,
     uint revision = 1u) {
+    var (grid, metadata) = GenerateTerrain(seed, workers, width, height, cellSize, revision);
+    var campOrigin = SelectCampOrigin(grid);
+    return (grid, metadata, campOrigin);
+  }
+
+  public static (TerrainGrid Grid, IslandMetadata Metadata) GenerateTerrain(
+    uint seed,
+    WorkerPool workers,
+    int width = DEFAULT_SIZE,
+    int height = DEFAULT_SIZE,
+    float cellSize = DEFAULT_CELL_SIZE,
+    uint revision = 1u) {
     ArgumentNullException.ThrowIfNull(workers);
 
     var grid = new TerrainGrid(width, height, cellSize, DEFAULT_WATER_LEVEL);
@@ -28,7 +40,6 @@ public static class IslandGenerator {
     handle.Complete();
 
     ComputeSlopesAndBiomes(cells.AsSpan(), width, height, DEFAULT_WATER_LEVEL);
-    var campOrigin = SelectCampOrigin(grid);
 
     var metadata = new IslandMetadata {
       Seed = seed,
@@ -39,7 +50,7 @@ public static class IslandGenerator {
       TerrainRevision = revision
     };
 
-    return (grid, metadata, campOrigin);
+    return (grid, metadata);
   }
 
   private static void ComputeSlopesAndBiomes(Span<TerrainCell> cells, int width, int height, float waterLevel) {

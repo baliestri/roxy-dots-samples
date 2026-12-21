@@ -27,6 +27,11 @@ public sealed class TerrainGrid(int width, int height, float cellSize, float wat
     return (gx * CellSize - halfW, gz * CellSize - halfH);
   }
 
+  public (int X, int Z) WorldToCell(float worldX, float worldZ) {
+    var (fx, fz) = WorldToGrid(worldX, worldZ);
+    return ((int)MathF.Round(fx), (int)MathF.Round(fz));
+  }
+
   public float SampleHeight(float worldX, float worldZ) {
     var (fx, fz) = WorldToGrid(worldX, worldZ);
     var x0 = Math.Clamp((int)MathF.Floor(fx), 0, Width - 2);
