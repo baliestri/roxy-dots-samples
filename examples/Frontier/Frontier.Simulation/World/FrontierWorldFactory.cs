@@ -2,6 +2,7 @@
 // See the LICENSE file in the repository root for full license text.
 
 using Frontier.Simulation.Components;
+using Frontier.Simulation.Economy;
 using Frontier.Simulation.Generation;
 
 namespace Frontier.Simulation.World;
@@ -59,6 +60,8 @@ public static class FrontierWorldFactory {
       Wood = 20,
       Stone = 10,
       Food = 25,
+      StorageCap = BuildingCatalog.BASE_STORAGE_CAP,
+      PopulationCap = BuildingCatalog.BASE_POPULATION_CAP,
       ColonistCount = INITIAL_COLONISTS,
       CampEntity = camp,
       CampX = campOrigin.X,

@@ -8,5 +8,7 @@ public enum TaskState : byte {
   MovingToNode = 1,
   Gathering = 2,
   ReturningToCamp = 3,
-  Resting = 4
+  Resting = 4,
+  MovingToSite = 5,
+  Constructing = 6
 }

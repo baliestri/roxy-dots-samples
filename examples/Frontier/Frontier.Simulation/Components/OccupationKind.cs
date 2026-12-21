@@ -6,5 +6,7 @@ namespace Frontier.Simulation.Components;
 public enum OccupationKind : byte {
   Woodcutter = 0,
   Miner = 1,
-  Gatherer = 2
+  Gatherer = 2,
+  Builder = 3,
+  Artisan = 4
 }

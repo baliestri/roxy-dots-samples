@@ -7,5 +7,8 @@ public enum ResourceKind : byte {
   None = 0,
   Wood = 1,
   Stone = 2,
-  Food = 3
+  Food = 3,
+  Planks = 4,
+  CutStone = 5,
+  Rations = 6
 }

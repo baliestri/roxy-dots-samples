@@ -10,6 +10,12 @@ public struct ColonyStockpile {
   public int Wood;
   public int Stone;
   public int Food;
+  public int Planks;
+  public int CutStone;
+  public int Rations;
+  public int StorageCap;
+  public int PopulationCap;
+  public int MarketBonusBps;
   public int ColonistCount;
   public Entity CampEntity;
   public float CampX;
