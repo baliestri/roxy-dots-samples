@@ -24,6 +24,7 @@ public sealed class FrontierSimulation : IDisposable {
   private ColonySystems.ColonyTaskDirector _director = null!;
   private bool _disposed;
   private int _lastPendingCommands;
+  private TerrainOccupancy _occupancy = null!;
   private uint _revision;
   private Schedule _schedule = null!;
 
@@ -38,8 +39,6 @@ public sealed class FrontierSimulation : IDisposable {
 
   public TerrainGrid Terrain { get; private set; } = null!;
 
-  public TerrainOccupancy Occupancy { get; private set; } = null!;
-
   public WorkerPool Workers { get; }
 
   public double LastStepMs { get; private set; }
@@ -53,7 +52,7 @@ public sealed class FrontierSimulation : IDisposable {
     _disposed = true;
     _commands.Dispose();
     World.Dispose();
-    Occupancy.Dispose();
+    _occupancy.Dispose();
     Terrain.Dispose();
   }
 
@@ -73,7 +72,7 @@ public sealed class FrontierSimulation : IDisposable {
     ObjectDisposedException.ThrowIf(_disposed, this);
     _commands.Dispose();
     World.Dispose();
-    Occupancy.Dispose();
+    _occupancy.Dispose();
     Terrain.Dispose();
     _accumulator = 0f;
     InitializeWorld(seed);
@@ -151,25 +150,25 @@ public sealed class FrontierSimulation : IDisposable {
     TerrainOccupancy nextOccupancy) {
     _commands.Dispose();
     World.Dispose();
-    Occupancy.Dispose();
+    _occupancy.Dispose();
     Terrain.Dispose();
 
     _revision++;
     _accumulator = 0f;
     World = nextWorld;
     Terrain = nextTerrain;
-    Occupancy = nextOccupancy;
+    _occupancy = nextOccupancy;
     BindWorldSystems();
   }
 
   public PlacementResult ValidatePlacement(BuildingKind kind, int gx, int gz) {
     ObjectDisposedException.ThrowIf(_disposed, this);
-    return BuildingPlacementService.ValidatePlacement(World, Terrain, Occupancy, kind, gx, gz);
+    return BuildingPlacementService.ValidatePlacement(World, Terrain, _occupancy, kind, gx, gz);
   }
 
   public bool TryPlaceBuilding(BuildingKind kind, int gx, int gz) {
     ObjectDisposedException.ThrowIf(_disposed, this);
-    var placed = BuildingPlacementService.PlaceBuilding(World, Terrain, Occupancy, _commands, kind, gx, gz);
+    var placed = BuildingPlacementService.PlaceBuilding(World, Terrain, _occupancy, _commands, kind, gx, gz);
     if (placed) {
       FlushCommands();
     }
@@ -184,7 +183,7 @@ public sealed class FrontierSimulation : IDisposable {
 
   public bool TryDemolishBuilding(Entity entity) {
     ObjectDisposedException.ThrowIf(_disposed, this);
-    var removed = BuildingPlacementService.DemolishBuilding(World, Occupancy, _commands, entity);
+    var removed = BuildingPlacementService.DemolishBuilding(World, _occupancy, _commands, entity);
     if (removed) {
       FlushCommands();
       RecalculateColonyModifiers();
@@ -236,8 +235,8 @@ public sealed class FrontierSimulation : IDisposable {
   private void InitializeWorld(uint seed) {
     _revision++;
     (World, Terrain) = FrontierWorldFactory.CreateAndSeed(_runtime, seed, Workers, _revision);
-    Occupancy = new TerrainOccupancy(Terrain.Width, Terrain.Height);
-    Occupancy.Rebuild(World, Terrain);
+    _occupancy = new TerrainOccupancy(Terrain.Width, Terrain.Height);
+    _occupancy.Rebuild(World, Terrain);
     BindWorldSystems();
   }
 

@@ -11,9 +11,6 @@ public sealed class TerrainOccupancy(int width, int height) : IDisposable {
   private const float MAX_BUILD_SLOPE = 0.55f;
   private NativeArray<byte> _cells = new(width * height, NativeAllocators.Persistent);
 
-  public int Width { get; } = width;
-  public int Height { get; } = height;
-
   public void Dispose() {
     if (_cells.IsCreated) {
       _cells.Dispose();
@@ -39,9 +36,9 @@ public sealed class TerrainOccupancy(int width, int height) : IDisposable {
   public bool IsAreaBuildable(int gx, int gz, byte halfExtent, out string reason) {
     var r = (int)halfExtent;
     if (gx - r < 1 ||
-        gx + r >= Width - 1 ||
+        gx + r >= width - 1 ||
         gz - r < 1 ||
-        gz + r >= Height - 1) {
+        gz + r >= height - 1) {
       reason = "Out of island bounds";
       return false;
     }
@@ -49,7 +46,7 @@ public sealed class TerrainOccupancy(int width, int height) : IDisposable {
     var span = _cells.AsReadOnlySpan();
     for (var dz = -r; dz <= r; dz++) {
       for (var dx = -r; dx <= r; dx++) {
-        var flags = (OccupancyFlags)span[(gz + dz) * Width + gx + dx];
+        var flags = (OccupancyFlags)span[(gz + dz) * width + gx + dx];
         if (flags == OccupancyFlags.None) {
           continue;
         }
@@ -70,14 +67,14 @@ public sealed class TerrainOccupancy(int width, int height) : IDisposable {
     var r = (int)halfExtent;
     for (var dz = -r; dz <= r; dz++) {
       var z = gz + dz;
-      if ((uint)z >= (uint)Height) {
+      if ((uint)z >= (uint)height) {
         continue;
       }
 
       for (var dx = -r; dx <= r; dx++) {
         var x = gx + dx;
-        if ((uint)x < (uint)Width) {
-          span[z * Width + x] |= (byte)flags;
+        if ((uint)x < (uint)width) {
+          span[z * width + x] |= (byte)flags;
         }
       }
     }
@@ -89,14 +86,14 @@ public sealed class TerrainOccupancy(int width, int height) : IDisposable {
     var mask = (byte)~flags;
     for (var dz = -r; dz <= r; dz++) {
       var z = gz + dz;
-      if ((uint)z >= (uint)Height) {
+      if ((uint)z >= (uint)height) {
         continue;
       }
 
       for (var dx = -r; dx <= r; dx++) {
         var x = gx + dx;
-        if ((uint)x < (uint)Width) {
-          span[z * Width + x] &= mask;
+        if ((uint)x < (uint)width) {
+          span[z * width + x] &= mask;
         }
       }
     }

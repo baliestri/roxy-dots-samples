@@ -1,8 +1,12 @@
 // Copyright (c) Bruno Sales <me@baliestri.dev>. Licensed under the zlib/libpng License.
 // See the LICENSE file in the repository root for full license text.
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace Frontier.Simulation.Components;
 
+[SuppressMessage("ReSharper", "UnusedMember.Global",
+  Justification = "Numeric mesh IDs mirror Frontier.Web ProceduralAssetCatalog entries resolved by offset.")]
 public enum MeshKind : uint {
   Tree = 1,
   Rock = 2,

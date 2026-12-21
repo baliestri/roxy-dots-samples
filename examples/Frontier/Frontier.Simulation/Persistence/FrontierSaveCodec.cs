@@ -10,8 +10,8 @@ using Roxy.Entities.Serialization;
 namespace Frontier.Simulation.Persistence;
 
 public static class FrontierSaveCodec {
-  public const uint FORMAT_VERSION = 2u;
-  public const int HEADER_SIZE = 36;
+  private const uint FORMAT_VERSION = 2u;
+  private const int HEADER_SIZE = 36;
 
   private static ReadOnlySpan<byte> Magic => "FRONTIER"u8;
 

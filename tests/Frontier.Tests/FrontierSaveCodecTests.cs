@@ -18,8 +18,13 @@ public sealed class FrontierSaveCodecTests {
 
     var bytes = sim.ExportSave();
     Assert.True(FrontierSaveCodec.TryDecode(bytes, out var header, out var _, out var decodeError), decodeError);
+    Assert.Equal(2u, header.FormatVersion);
     Assert.Equal(42u, header.Seed);
+    Assert.Equal(1, header.DayCount);
+    Assert.True(header.TimeOfDay > 0f);
+    Assert.Equal(12, header.ColonistCount);
     Assert.Equal(1, header.BuildingCount);
+    Assert.True(header.SnapshotByteLength > 0);
 
     using var restored = new FrontierSimulation(999u, workers);
     Assert.True(restored.TryLoadSave(bytes, out var loadError), loadError);
