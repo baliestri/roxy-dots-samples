@@ -18,7 +18,11 @@
         <div class="res-pill"><span class="res-label">Wood</span><strong id="r-wood">0</strong></div>
         <div class="res-pill"><span class="res-label">Stone</span><strong id="r-stone">0</strong></div>
         <div class="res-pill"><span class="res-label">Food</span><strong id="r-food">0</strong></div>
-        <div class="res-pill"><span class="res-label">Colonists</span><strong id="r-pop">0</strong></div>
+        <div class="res-pill"><span class="res-label">Planks</span><strong id="r-planks">0</strong></div>
+        <div class="res-pill"><span class="res-label">Cut Stone</span><strong id="r-cutstone">0</strong></div>
+        <div class="res-pill"><span class="res-label">Rations</span><strong id="r-rations">0</strong></div>
+        <div class="res-pill"><span class="res-label">Cap</span><strong id="r-cap">100</strong></div>
+        <div class="res-pill"><span class="res-label">Pop</span><strong id="r-pop">0/12</strong></div>
       </div>
 
       <div class="clock-controls">
@@ -27,6 +31,7 @@
         <button id="btn-1x" type="button" class="ctrl-btn active">1x</button>
         <button id="btn-2x" type="button" class="ctrl-btn">2x</button>
         <button id="btn-4x" type="button" class="ctrl-btn">4x</button>
+        <button id="btn-saves" type="button" class="ctrl-btn">Saves</button>
         <button id="btn-seed" type="button" class="ctrl-btn accent">New Island</button>
       </div>
     </header>
@@ -35,16 +40,52 @@
       <h2 id="sel-title"></h2>
       <p id="sel-subtitle" class="sel-sub"></p>
       <p id="sel-detail" class="sel-detail"></p>
+      <div id="sel-actions" class="sel-actions hidden">
+        <button id="btn-upgrade" type="button" class="ctrl-btn accent">Upgrade</button>
+        <button id="btn-demolish" type="button" class="ctrl-btn danger">Demolish (50%)</button>
+        <p id="sel-upgrade-cost" class="sel-cost"></p>
+      </div>
     </section>
+
+    <section id="build-bar" class="build-bar"></section>
+    <div id="build-hint" class="build-hint hidden"></div>
 
     <aside id="f3-overlay" class="f3-overlay hidden">
       <h3>Roxy DOTS Telemetry [F3]</h3>
       <dl id="f3-grid" class="f3-grid"></dl>
     </aside>
 
+    <div id="save-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>Colony Saves</h2>
+          <button id="btn-close-saves" type="button" class="ctrl-btn">Close</button>
+        </div>
+        <div class="save-create-row">
+          <input id="save-name-input" type="text" maxlength="40" placeholder="Save slot name..." />
+          <button id="btn-save-slot" type="button" class="ctrl-btn accent">Save Slot</button>
+          <button id="btn-export-file" type="button" class="ctrl-btn">Export .frontier</button>
+          <label class="ctrl-btn file-label">
+            Import .frontier
+            <input id="input-import-file" type="file" accept=".frontier" class="hidden" />
+          </label>
+        </div>
+        <label class="autosave-toggle">
+          <input id="chk-autosave" type="checkbox" checked />
+          Auto-save every 60s of active play
+        </label>
+        <p id="save-status" class="save-status"></p>
+        <ul id="save-slots-list" class="save-list"></ul>
+      </div>
+    </div>
+
+    <div id="toast-banner" class="toast-banner hidden"></div>
     <div id="error-banner" class="error-banner hidden"></div>
 
-    <footer class="controls-bar">WASD/Arrows: Pan · Q/E: Rotate · Wheel: Zoom · Click: Select · F3: Telemetry</footer>
+    <footer class="controls-bar">
+      WASD/Arrows: Pan · Q/E: Rotate · Wheel: Zoom · 1-6: Build · Shift+Click: Multi-Place · Ctrl+S: Quick Save · F3:
+      Telemetry
+    </footer>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
