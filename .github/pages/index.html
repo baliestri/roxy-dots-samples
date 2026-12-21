@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Roxy DOTS Samples</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #0f141b;
+        color: #f3eee3;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        margin: 0;
+      }
+      main {
+        max-width: 640px;
+        padding: 32px;
+      }
+      h1 {
+        color: #d6ae66;
+        margin-bottom: 8px;
+      }
+      p {
+        color: #b4aba0;
+        line-height: 1.5;
+      }
+      a {
+        display: block;
+        margin-top: 14px;
+        padding: 16px 18px;
+        border-radius: 10px;
+        border: 1px solid rgba(214, 174, 102, 0.45);
+        color: #f3eee3;
+        text-decoration: none;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      a:hover {
+        border-color: #d6ae66;
+        background: rgba(214, 174, 102, 0.1);
+      }
+      small {
+        display: block;
+        color: #b4aba0;
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Roxy DOTS Samples</h1>
+      <p>End-to-end sample applications powered by Roxy.Entities on .NET 10 WebAssembly.</p>
+      <a href="./frontier/">
+        <strong>Frontier — 3D Isometric Colony Simulation</strong>
+        <small>Roxy DOTS + .NET 10 browser-wasm + custom WebGPU/WGSL renderer</small>
+      </a>
+      <a href="./games/">
+        <strong>2D ECS Mini-Games Showcase</strong>
+        <small>6 interactive mini-games demonstrating Roxy.Entities APIs on HTML5 Canvas</small>
+      </a>
+    </main>
+  </body>
+</html>

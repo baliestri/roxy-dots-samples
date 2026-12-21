@@ -106,7 +106,7 @@ jobs:
 
       - name: Execute Git Flow release branch, merge, tag, and atomic push
         env:
-          VERSION: ${{ needs.preflight.outputs.version }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.version }}
           EXPECTED_DEVELOP_SHA: ${{ needs.preflight.outputs.target_ref }}
         run: |
           set -euo pipefail
@@ -121,24 +121,24 @@ jobs:
             exit 1
           fi
 
-          if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then
-            echo "::error::Tag '${VERSION}' already exists."
+          if git rev-parse -q --verify "refs/tags/${RELEASE_TAG}" >/dev/null; then
+            echo "::error::Tag '${RELEASE_TAG}' already exists."
             exit 1
           fi
 
-          git checkout -B "release/${VERSION}" "$EXPECTED_DEVELOP_SHA"
-          git commit --allow-empty -m "chore(release): prepare for ${VERSION}"
-          git push -u origin "release/${VERSION}" --force-with-lease
+          git checkout -B "release/${RELEASE_TAG}" "$EXPECTED_DEVELOP_SHA"
+          git commit --allow-empty -m "chore(release): prepare for ${RELEASE_TAG}"
+          git push -u origin "release/${RELEASE_TAG}" --force-with-lease
 
           git checkout -B main origin/main
-          git merge --no-ff "release/${VERSION}" -m "chore(release): merge branch 'release/${VERSION}' into main"
+          git merge --no-ff "release/${RELEASE_TAG}" -m "chore(release): merge branch 'release/${RELEASE_TAG}' into main"
 
-          git tag -a "${VERSION}" -m "Release ${VERSION}"
+          git tag -a "${RELEASE_TAG}" -m "Release ${RELEASE_TAG}"
 
           git checkout -B develop origin/develop
-          git merge --no-ff "${VERSION}" -m "chore(release): back-merge ${VERSION} into develop"
+          git merge --no-ff "${RELEASE_TAG}" -m "chore(release): back-merge ${RELEASE_TAG} into develop"
 
-          git push --atomic origin main develop "refs/tags/${VERSION}" ":refs/heads/release/${VERSION}"
+          git push --atomic origin main develop "refs/tags/${RELEASE_TAG}" ":refs/heads/release/${RELEASE_TAG}"
 
   package-wasm:
     name: Build WebAssembly bundle (${{ needs.preflight.outputs.version }})
@@ -167,13 +167,13 @@ jobs:
 
       - name: Verify HEAD sits on release tag
         env:
-          VERSION: ${{ needs.preflight.outputs.version }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.version }}
         run: |
           set -euo pipefail
-          tag_commit=$(git rev-parse "refs/tags/${VERSION}^{commit}")
+          tag_commit=$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")
           head_commit=$(git rev-parse HEAD)
           if [ "$tag_commit" != "$head_commit" ]; then
-            echo "::error::HEAD ('${head_commit}') does not match tag '${VERSION}' ('${tag_commit}')."
+            echo "::error::HEAD ('${head_commit}') does not match tag '${RELEASE_TAG}' ('${tag_commit}')."
             exit 1
           fi
 
@@ -186,26 +186,33 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - name: Setup Node.js LTS
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
+          cache: pnpm
+          cache-dependency-path: examples/Frontier/Frontier.Web/pnpm-lock.yaml
 
       - name: Install WebAssembly workload
         run: dotnet workload install wasm-tools
 
-      - name: Restore WebAssembly showcase project
-        run: dotnet restore examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj --locked-mode
+      - name: Restore WebAssembly showcase projects
+        run: |
+          dotnet restore examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj --locked-mode
+          dotnet restore examples/Frontier/Frontier.Wasm/Frontier.Wasm.csproj --locked-mode
 
-      - name: Publish and smoke-test WebAssembly showcase
+      - name: Publish, smoke-test, and assemble Pages bundle
         id: build_site
         env:
-          VERSION: ${{ needs.preflight.outputs.version }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.version }}
           WASM_AOT: ${{ github.event_name != 'workflow_dispatch' || inputs.wasm_aot }}
         run: |
           set -euo pipefail
-          rm -rf artifacts/wasm/site artifacts/release
-          mkdir -p artifacts/release
+          rm -rf artifacts/wasm/games-site artifacts/wasm/frontier-site artifacts/pages artifacts/release
+          mkdir -p artifacts/pages/games artifacts/pages/frontier artifacts/release
 
           aot_prop="false"
           if [ "$WASM_AOT" = "true" ]; then
@@ -216,15 +223,30 @@ jobs:
             -c Release \
             --no-restore \
             -p:WasmAot="$aot_prop" \
-            -o artifacts/wasm/site
+            -o artifacts/wasm/games-site
+          node artifacts/wasm/games-site/wwwroot/main.mjs
+          cp -r artifacts/wasm/games-site/wwwroot/. artifacts/pages/games/
 
-          node artifacts/wasm/site/wwwroot/main.mjs
+          dotnet publish examples/Frontier/Frontier.Wasm/Frontier.Wasm.csproj \
+            -c Release \
+            --no-restore \
+            -p:WasmAot="$aot_prop" \
+            -o artifacts/wasm/frontier-site
+          node artifacts/wasm/frontier-site/wwwroot/main.mjs
 
-          touch artifacts/wasm/site/wwwroot/.nojekyll
-          chmod -R u+rwX,go+rX artifacts/wasm/site/wwwroot
+          mkdir -p examples/Frontier/Frontier.Web/public
+          rm -rf examples/Frontier/Frontier.Web/public/_framework
+          cp -r artifacts/wasm/frontier-site/wwwroot/_framework examples/Frontier/Frontier.Web/public/_framework
+          pnpm --dir examples/Frontier/Frontier.Web install --frozen-lockfile
+          pnpm --dir examples/Frontier/Frontier.Web run build
+          cp -r examples/Frontier/Frontier.Web/dist/. artifacts/pages/frontier/
 
-          archive_name="roxy-dots-samples-${VERSION}-browser-wasm.tar.gz"
-          tar -C artifacts/wasm/site/wwwroot -czf "artifacts/release/${archive_name}" .
+          cp .github/pages/index.html artifacts/pages/index.html
+          touch artifacts/pages/.nojekyll
+          chmod -R u+rwX,go+rX artifacts/pages
+
+          archive_name="roxy-dots-samples-${RELEASE_TAG}-browser-wasm.tar.gz"
+          tar -C artifacts/pages -czf "artifacts/release/${archive_name}" .
           echo "archive_name=${archive_name}" >> "$GITHUB_OUTPUT"
 
       - name: Upload release archive artifact
@@ -238,7 +260,7 @@ jobs:
         if: needs.preflight.outputs.deploy_pages == 'true'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: artifacts/wasm/site/wwwroot
+          path: artifacts/pages
           include-hidden-files: true
 
   deploy-pages:
@@ -291,12 +313,12 @@ jobs:
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ needs.preflight.outputs.version }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.version }}
           PAGE_URL: ${{ needs.deploy-pages.outputs.page_url }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          archive_path="artifacts/release/roxy-dots-samples-${VERSION}-browser-wasm.tar.gz"
+          archive_path="artifacts/release/roxy-dots-samples-${RELEASE_TAG}-browser-wasm.tar.gz"
           if [ ! -f "$archive_path" ]; then
             echo "::error::Expected release archive '${archive_path}' was not found."
             ls -la artifacts/release >&2 || true
@@ -308,20 +330,20 @@ jobs:
             notes_header="Live WebAssembly showcase: ${PAGE_URL}"
           fi
 
-          if gh release view "$VERSION" --repo "$REPO" >/dev/null 2>&1; then
-            gh release upload "$VERSION" "$archive_path" --repo "$REPO" --clobber
+          if gh release view "$RELEASE_TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$archive_path" --repo "$REPO" --clobber
           else
             if [ -n "$notes_header" ]; then
-              gh release create "$VERSION" "$archive_path" \
+              gh release create "$RELEASE_TAG" "$archive_path" \
                 --repo "$REPO" \
-                --title "$VERSION" \
+                --title "$RELEASE_TAG" \
                 --generate-notes \
                 --notes "$notes_header" \
                 --verify-tag
             else
-              gh release create "$VERSION" "$archive_path" \
+              gh release create "$RELEASE_TAG" "$archive_path" \
                 --repo "$REPO" \
-                --title "$VERSION" \
+                --title "$RELEASE_TAG" \
                 --generate-notes \
                 --verify-tag
             fi

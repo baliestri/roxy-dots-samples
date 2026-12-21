@@ -207,8 +207,10 @@ jobs:
       - name: Install WebAssembly workload
         run: dotnet workload install wasm-tools
 
-      - name: Restore WebAssembly showcase project
-        run: dotnet restore examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj --locked-mode
+      - name: Restore WebAssembly showcase projects
+        run: |
+          dotnet restore examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj --locked-mode
+          dotnet restore examples/Frontier/Frontier.Wasm/Frontier.Wasm.csproj --locked-mode
 
       - name: Publish and execute WASM smoke
         run: |
@@ -219,6 +221,12 @@ jobs:
             -o artifacts/wasm/games-browser-wasm
           node artifacts/wasm/games-browser-wasm/wwwroot/main.mjs
 
+          dotnet publish examples/Frontier/Frontier.Wasm/Frontier.Wasm.csproj \
+            -c Release \
+            --no-restore \
+            -o artifacts/wasm/frontier-browser-wasm
+          node artifacts/wasm/frontier-browser-wasm/wwwroot/main.mjs
+
       - name: Publish and execute WASM AOT smoke
         run: |
           set -euo pipefail
@@ -228,6 +236,39 @@ jobs:
             -p:WasmAot=true \
             -o artifacts/wasm/games-browser-wasm-aot
           node artifacts/wasm/games-browser-wasm-aot/wwwroot/main.mjs
+
+  frontier-web:
+    name: Frontier Web (TypeScript, Oxc, Vitest & Vite)
+    needs: changes
+    if: needs.changes.outputs.run_wasm == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.target_ref }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+          cache-dependency-path: examples/Frontier/Frontier.Web/pnpm-lock.yaml
+
+      - name: Install dependencies and verify Frontier.Web
+        working-directory: examples/Frontier/Frontier.Web
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          pnpm run check
+          pnpm run build
 
   dependency-audit:
     name: NuGet vulnerability audit
