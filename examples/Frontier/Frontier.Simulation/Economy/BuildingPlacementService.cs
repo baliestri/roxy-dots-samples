@@ -154,7 +154,6 @@ public static class BuildingPlacementService {
   }
 
   public static RenderVisual ResolveVisual(BuildingKind kind, byte level, BuildingPhase phase) {
-    _ = level;
     var tint = kind switch {
       BuildingKind.House => FrontierWorldFactory.PackRgba(214, 152, 98),
       BuildingKind.LumberMill => FrontierWorldFactory.PackRgba(178, 128, 76),
@@ -165,8 +164,13 @@ public static class BuildingPlacementService {
       var _ => FrontierWorldFactory.PackRgba(200, 180, 140)
     };
 
+    var tierOffset = (uint)Math.Clamp((int)level, 1, BuildingCatalog.MAX_LEVEL) - 1u;
+    var resolvedMesh = phase == BuildingPhase.Constructing
+      ? (uint)MeshKind.Scaffold
+      : (uint)MeshKind.HouseLv1 + ((uint)kind - 1u) * 3u + tierOffset;
+
     return new RenderVisual {
-      MeshId = (uint)MeshKind.Camp,
+      MeshId = resolvedMesh,
       MaterialId = 1u,
       TintRgba = tint,
       VisualFlags = phase == BuildingPhase.Active ? 0u : 4u

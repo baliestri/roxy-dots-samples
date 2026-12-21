@@ -13,8 +13,8 @@ using Roxy.Entities.Memory;
 namespace Frontier.Rendering;
 
 public sealed class RenderExtractor : IDisposable {
-  private readonly List<RenderInstance>[] _meshBuckets = new List<RenderInstance>[8];
-  private NativeList<RenderMeshBatch> _batches = new(16, NativeAllocators.Persistent);
+  private readonly List<List<RenderInstance>> _meshBuckets = new(32);
+  private NativeList<RenderMeshBatch> _batches = new(32, NativeAllocators.Persistent);
   private World? _boundWorld;
   private bool _disposed;
   private NativeArray<RenderEnvironmentState> _env = new(1, NativeAllocators.Persistent);
@@ -25,7 +25,7 @@ public sealed class RenderExtractor : IDisposable {
   private NativeList<TerrainVertex> _terrainVertices = new(128 * 128, NativeAllocators.Persistent);
 
   public RenderExtractor() {
-    for (var i = 0; i < _meshBuckets.Length; i++) _meshBuckets[i] = new List<RenderInstance>(256);
+    EnsureBucketCapacity((int)MeshKind.MarketLv3);
   }
 
   public int TerrainVertexCount => _terrainVertices.Length;
@@ -125,18 +125,55 @@ public sealed class RenderExtractor : IDisposable {
           var visual = visuals[i];
           var flags = visual.VisualFlags;
           if (entity == selectedEntity) {
-            flags |= 1u;
+            flags |= (uint)VisualFlags.Selected;
             selectedPickingId = pickingId;
           }
 
-          var meshIdx = (int)Math.Clamp(visual.MeshId, 1u, (uint)(_meshBuckets.Length - 1));
-          _meshBuckets[meshIdx].Add(CreateInstance(in poses[i], in visual, pickingId, flags));
+          AddEntityInstances(worldRead, entity, in poses[i], in visual, pickingId, flags);
         }
       }
     }
 
     FlushMeshBuckets();
     return selectedPickingId;
+  }
+
+  private void AddEntityInstances(
+    ReadScope worldRead,
+    Entity entity,
+    in WorldPose pose,
+    in RenderVisual visual,
+    uint pickingId,
+    uint flags) {
+    if (worldRead.Has<BuildingState>(entity)) {
+      var bState = worldRead.Get<BuildingState>(entity);
+      if (bState.Phase == BuildingPhase.Constructing) {
+        var scaffoldFlags = flags | (uint)VisualFlags.UnderConstruction;
+        AddInstance((uint)MeshKind.Scaffold, CreateInstance(in pose, visual with { MeshId = (uint)MeshKind.Scaffold },
+          pickingId, scaffoldFlags));
+        return;
+      }
+
+      if (bState.Phase == BuildingPhase.Upgrading) {
+        AddInstance(visual.MeshId, CreateInstance(in pose, in visual, pickingId, flags));
+        var scaffoldFlags = flags | (uint)VisualFlags.UnderConstruction;
+        AddInstance((uint)MeshKind.Scaffold, CreateInstance(in pose, visual with { MeshId = (uint)MeshKind.Scaffold },
+          pickingId, scaffoldFlags));
+        return;
+      }
+    }
+
+    AddInstance(visual.MeshId, CreateInstance(in pose, in visual, pickingId, flags));
+  }
+
+  private void AddInstance(uint meshId, RenderInstance instance) {
+    var meshIdx = (int)Math.Clamp(meshId, 1u, 64u);
+    EnsureBucketCapacity(meshIdx);
+    _meshBuckets[meshIdx].Add(instance);
+  }
+
+  private void EnsureBucketCapacity(int maxMeshIndex) {
+    while (_meshBuckets.Count <= maxMeshIndex) _meshBuckets.Add(new List<RenderInstance>(128));
   }
 
   private void ClearInstanceState() {
@@ -148,7 +185,7 @@ public sealed class RenderExtractor : IDisposable {
   }
 
   private void FlushMeshBuckets() {
-    for (var m = 1; m < _meshBuckets.Length; m++) {
+    for (var m = 1; m < _meshBuckets.Count; m++) {
       var bucket = _meshBuckets[m];
       if (bucket.Count == 0) {
         continue;
