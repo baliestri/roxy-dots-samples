@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Roxy.Entities" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Frontier.Bridge/Frontier.Bridge.csproj" />
+  </ItemGroup>
+</Project>

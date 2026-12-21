@@ -36,6 +36,10 @@ Six playable mini-games, each exercising a distinct slice of `Roxy.Entities`:
 
 ## Project structure
 
+- `examples/Frontier` — 3D isometric colony simulation showcase built on `Roxy.Entities`, native `.NET 10`,
+  `browser-wasm`, and a custom TypeScript + WebGPU/WGSL renderer (`Frontier.Simulation`, `Frontier.Rendering`,
+  `Frontier.Bridge`, `Frontier.Cli`, `Frontier.Wasm`, `Frontier.Web`), with tests in `tests/Frontier.Tests`.
+  See [examples/Frontier/README.md](examples/Frontier/README.md) for Frontier-specific instructions.
 - `examples/Roxy.Examples.Games` — Engine-independent simulation library (`net10.0`): `GameHost`, `IMiniGame`,
   `TrackingAllocator`, unmanaged `RenderBuffer`, and the six mini-games.
 - `examples/Roxy.Examples.Games.Wasm` — `browser-wasm` host exposing `[JSExport]` entry points (`GameBridge`),
@@ -48,27 +52,31 @@ Six playable mini-games, each exercising a distinct slice of `Roxy.Entities`:
 ## Getting started
 
 The samples require the .NET SDK `10.0.405` or a later patch (pinned in `global.json`). Running or publishing
-the WebAssembly host also requires the `wasm-tools` workload (`dotnet workload install wasm-tools`).
+the WebAssembly hosts also requires the `wasm-tools` workload (`dotnet workload install wasm-tools`). Building
+`Frontier.Web` additionally requires `pnpm` (`12+`).
 
 ```sh
 dotnet build Roxy.Samples.slnx -c Release
 dotnet test --solution Roxy.Samples.slnx -c Release -- --minimum-expected-tests 1
 ```
 
-To launch the interactive WebAssembly showcase in a browser:
+To run the Frontier native simulation CLI or launch the WebAssembly showcases:
 
 ```sh
+dotnet run --project examples/Frontier/Frontier.Cli/Frontier.Cli.csproj -c Release -- --seed 42 --ticks 600 --verify-snapshot
 dotnet run --project examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj -c Release
 ```
 
 If you use [mise](https://mise.jdx.dev/), `mise.toml` defines shortcuts for building, testing, static
-analysis, and Node.js WebAssembly smoke runs (including optional Emscripten AOT):
+analysis, Frontier CLI/WebGPU dev, and Node.js WebAssembly smoke runs (including optional Emscripten AOT):
 
 ```sh
-mise run games:run        # Run the interactive browser showcase
-mise run games:wasm       # Publish and smoke-test browser-wasm on Node.js
-mise run games:wasm:aot   # Publish with Emscripten AOT and smoke-test on Node.js
-mise run validate         # Build, InspectCode, CleanupCode, and Debug/Release tests
+mise run frontier:cli       # Run Frontier native CLI with snapshot verification
+mise run frontier:web:dev   # Build Frontier.Wasm and start Frontier.Web Vite dev server
+mise run games:run          # Run the 2D mini-games interactive browser showcase
+mise run games:wasm         # Publish and smoke-test Roxy.Examples.Games.Wasm on Node.js
+mise run games:wasm:aot     # Publish with Emscripten AOT and smoke-test on Node.js
+mise run validate           # Build, InspectCode, CleanupCode, Debug/Release tests, and Frontier checks
 ```
 
 ## Documentation

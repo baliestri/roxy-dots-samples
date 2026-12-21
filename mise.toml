@@ -1,5 +1,7 @@
 [tools]
 dotnet = "lts"
+node = "lts"
+pnpm = "latest"
 
 [tasks.restore]
 description = "Restore NuGet packages for the solution"
@@ -47,6 +49,36 @@ run = [
   "node artifacts/wasm/games-browser-wasm-aot/wwwroot/main.mjs",
 ]
 
+[tasks."frontier:cli"]
+description = "Run Frontier native CLI simulation with snapshot verification"
+run = "dotnet run --project examples/Frontier/Frontier.Cli/Frontier.Cli.csproj -c Release -- --seed 42 --ticks 600 --verify-snapshot"
+
+[tasks."frontier:wasm"]
+description = "Publish and smoke-test Frontier.Wasm on Node.js"
+run = [
+  "dotnet publish examples/Frontier/Frontier.Wasm/Frontier.Wasm.csproj -c Release -o artifacts/wasm/frontier-browser-wasm",
+  "node artifacts/wasm/frontier-browser-wasm/wwwroot/main.mjs",
+]
+
+[tasks."frontier:web:check"]
+description = "Format-check, lint, typecheck, test, and build Frontier.Web"
+run = [
+  { task = "frontier:wasm" },
+  "mkdir -p examples/Frontier/Frontier.Web/public && rm -rf examples/Frontier/Frontier.Web/public/_framework && cp -r artifacts/wasm/frontier-browser-wasm/wwwroot/_framework examples/Frontier/Frontier.Web/public/_framework",
+  "pnpm --dir examples/Frontier/Frontier.Web install --frozen-lockfile",
+  "pnpm --dir examples/Frontier/Frontier.Web run check",
+  "pnpm --dir examples/Frontier/Frontier.Web run build",
+]
+
+[tasks."frontier:web:dev"]
+description = "Prepare WASM runtime assets and start Frontier.Web Vite dev server"
+run = [
+  { task = "frontier:wasm" },
+  "mkdir -p examples/Frontier/Frontier.Web/public && rm -rf examples/Frontier/Frontier.Web/public/_framework && cp -r artifacts/wasm/frontier-browser-wasm/wwwroot/_framework examples/Frontier/Frontier.Web/public/_framework",
+  "pnpm --dir examples/Frontier/Frontier.Web install --frozen-lockfile",
+  "pnpm --dir examples/Frontier/Frontier.Web run dev",
+]
+
 [tasks.validate]
 description = "Run inspectcode, cleanupcode, builds, and tests"
 run = [
@@ -56,4 +88,6 @@ run = [
   { task = "build:release" },
   { task = "test" },
   { task = "test:release" },
+  { task = "frontier:cli" },
+  { task = "frontier:web:check" },
 ]

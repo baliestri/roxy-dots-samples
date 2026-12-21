@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+    <WasmMainJSPath>wwwroot/main.mjs</WasmMainJSPath>
+    <RunAOTCompilation Condition="'$(WasmAot)' == 'true'">true</RunAOTCompilation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Roxy.Entities" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Frontier.Bridge/Frontier.Bridge.csproj" />
+  </ItemGroup>
+</Project>
