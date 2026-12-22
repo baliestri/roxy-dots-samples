@@ -1,10 +1,10 @@
 # Roxy DOTS Samples
 
 End-to-end sample applications and interactive mini-games built on
-[Roxy DOTS](https://github.com/baliestri/roxy-dots), demonstrating the runtime in plain .NET and browser
-WebAssembly without a game engine.
+[Roxy DOTS](https://github.com/baliestri/roxy-dots), demonstrating the runtime in plain .NET, in browser
+WebAssembly without a game engine, and inside Godot.
 
-Every simulation lives in an engine-agnostic .NET library (`Roxy.Examples.Games`) that steps ECS worlds and
+Every mini-game lives in an engine-agnostic .NET library (`Roxy.Examples.Games`) that steps ECS worlds and
 writes flat drawing primitives into an unmanaged `RenderBuffer`. A thin `browser-wasm` host
 (`Roxy.Examples.Games.Wasm`) forwards input and reads that buffer directly from WebAssembly linear memory onto
 an HTML5 Canvas, alongside live ECS telemetry.
@@ -40,6 +40,9 @@ Six playable mini-games, each exercising a distinct slice of `Roxy.Entities`:
   `browser-wasm`, and a custom TypeScript + WebGPU/WGSL renderer (`Frontier.Simulation`, `Frontier.Rendering`,
   `Frontier.Bridge`, `Frontier.Cli`, `Frontier.Wasm`, `Frontier.Web`), with tests in `tests/Frontier.Tests`.
   See [examples/Frontier/README.md](examples/Frontier/README.md) for Frontier-specific instructions.
+- `examples/Godot.Crowd` — Godot 4.8 desktop project that draws up to 50,000 moving entities through one
+  `MultiMesh`, or with one Node per entity for comparison, with tests in `tests/Godot.Crowd.Tests`. See
+  [examples/Godot.Crowd/README.md](examples/Godot.Crowd/README.md).
 - `examples/Roxy.Examples.Games` — Engine-independent simulation library (`net10.0`): `GameHost`, `IMiniGame`,
   `TrackingAllocator`, unmanaged `RenderBuffer`, and the six mini-games.
 - `examples/Roxy.Examples.Games.Wasm` — `browser-wasm` host exposing `[JSExport]` entry points (`GameBridge`),
@@ -76,6 +79,7 @@ mise run frontier:web:dev   # Build Frontier.Wasm and start Frontier.Web Vite de
 mise run games:run          # Run the 2D mini-games interactive browser showcase
 mise run games:wasm         # Publish and smoke-test Roxy.Examples.Games.Wasm on Node.js
 mise run games:wasm:aot     # Publish with Emscripten AOT and smoke-test on Node.js
+mise run godot:crowd:smoke  # Run the Godot crowd sample in the headless engine (Linux x64)
 mise run validate           # Build, InspectCode, CleanupCode, Debug/Release tests, and Frontier checks
 ```
 
