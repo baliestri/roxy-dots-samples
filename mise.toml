@@ -49,6 +49,10 @@ run = [
   "node artifacts/wasm/games-browser-wasm-aot/wwwroot/main.mjs",
 ]
 
+[tasks."godot:crowd:smoke"]
+description = "Run the Godot crowd sample in the headless engine (Linux x64)"
+run = "./.github/scripts/smoke-godot-crowd.sh"
+
 [tasks."frontier:cli"]
 description = "Run Frontier native CLI simulation with snapshot verification"
 run = "dotnet run --project examples/Frontier/Frontier.Cli/Frontier.Cli.csproj -c Release -- --seed 42 --ticks 600 --verify-snapshot"
