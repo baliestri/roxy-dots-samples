@@ -6,6 +6,7 @@
   <ItemGroup>
     <PackageVersion Include="Meziantou.Analyzer" Version="3.0.359" />
     <PackageVersion Include="Roxy.Entities" Version="1.0.0" />
+    <PackageVersion Include="Roxy.Entities.Godot" Version="1.2.0" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
   </ItemGroup>
 </Project>

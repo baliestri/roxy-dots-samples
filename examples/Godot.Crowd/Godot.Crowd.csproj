@@ -1,0 +1,13 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>CrowdSample</RootNamespace>
+    <!-- The editor runs the Debug build. Without this, the sample would measure unoptimized code. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Roxy.Entities.Godot" />
+  </ItemGroup>
+</Project>

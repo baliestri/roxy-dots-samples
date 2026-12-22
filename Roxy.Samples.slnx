@@ -12,6 +12,9 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/Examples/">
+    <Project Path="examples/Godot.Crowd/Godot.Crowd.csproj">
+      <BuildType Solution="Release|*" Project="Debug" />
+    </Project>
     <Project Path="examples/Roxy.Examples.Games/Roxy.Examples.Games.csproj" />
     <Project Path="examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj" />
   </Folder>
@@ -24,6 +27,7 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="tests/Frontier.Tests/Frontier.Tests.csproj" />
+    <Project Path="tests/Godot.Crowd.Tests/Godot.Crowd.Tests.csproj" />
     <Project Path="tests/Roxy.Examples.Games.Tests/Roxy.Examples.Games.Tests.csproj" />
   </Folder>
 </Solution>

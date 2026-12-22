@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "Godot.SourceGenerators": {
+        "type": "Direct",
+        "requested": "[4.8.0, )",
+        "resolved": "4.8.0",
+        "contentHash": "hX8js8POkhvP47OpMciyn8PKDmO3YcQJApyVTE4/SGhmXij7viNZcGZmI+rL6U/plqj/BnF2eOmG81WHeCFUpQ=="
+      },
+      "GodotSharp": {
+        "type": "Direct",
+        "requested": "[4.8.0, )",
+        "resolved": "4.8.0",
+        "contentHash": "Y4pvBoDyN2xMEXx0vh5XBNd3Blo+TBFcfOAoNSmkNdarCjBOeX8Gl1OSkDgBVkmUmneQW81zbZQg5pEr1B8AoA=="
+      },
+      "GodotSharpEditor": {
+        "type": "Direct",
+        "requested": "[4.8.0, )",
+        "resolved": "4.8.0",
+        "contentHash": "yDUpaG/uifE/knLPlYpRcTKNLTyK92QfWpZ7mkATAjNQIuBCCr6ppswfCm9I/UVLeMdZkMVqHUeapFxxjWVJ5Q==",
+        "dependencies": {
+          "GodotSharp": "4.8.0"
+        }
+      },
+      "Meziantou.Analyzer": {
+        "type": "Direct",
+        "requested": "[3.0.359, )",
+        "resolved": "3.0.359",
+        "contentHash": "CBaezvN539ze4Sdr357ulqInzj5KpEWLNNDy+OGwLFPD64MWzG0cxylnuHteoTyFZd/97d8o8NB7qsxIfJL6TA=="
+      },
+      "Roxy.Entities.Godot": {
+        "type": "Direct",
+        "requested": "[1.2.0, )",
+        "resolved": "1.2.0",
+        "contentHash": "8QWyJsPtWSAYe3antvN3BGty898b4G3IohigF1ZAB1vUiUsMLbheR5fdTN2jjTSoNzjxfyPgrH1kCZGoVh8lzA==",
+        "dependencies": {
+          "GodotSharp": "4.8.0",
+          "Roxy.Entities": "1.2.0"
+        }
+      },
+      "Roxy.Entities": {
+        "type": "CentralTransitive",
+        "requested": "[1.0.0, )",
+        "resolved": "1.2.0",
+        "contentHash": "XsNUUXdJ8H8Ax3JqyRY+nnj3vYgXWJIS6SIlm0KFOOejgmwAU+YUAFPl2AUL2xOTAUvm6s/QB5FxzgepQF1xMQ=="
+      }
+    }
+  }
+}

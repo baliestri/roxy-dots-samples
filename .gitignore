@@ -536,3 +536,6 @@ tasks/
 examples/Frontier/Frontier.Web/node_modules/
 examples/Frontier/Frontier.Web/dist/
 examples/Frontier/Frontier.Web/public/_framework/
+
+### Godot ###
+.godot/
