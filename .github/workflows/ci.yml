@@ -9,10 +9,27 @@ on:
     branches:
       - main
       - develop
+  workflow_dispatch:
+    inputs:
+      force_all:
+        description: "Run all validation jobs regardless of path filters"
+        required: false
+        type: boolean
+        default: true
+      run_macos:
+        description: "Also build and test on macOS"
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       force_all:
         description: "Run all validation jobs regardless of path filters"
+        required: false
+        type: boolean
+        default: false
+      run_macos:
+        description: "Also build and test on macOS"
         required: false
         type: boolean
         default: false
@@ -147,11 +164,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-2025
-          - os: ubuntu-24.04
-          - os: ubuntu-24.04-arm
-          - os: macos-15
+        # macOS runs only on request, because its runners can stay queued for a long time.
+        os: ${{ fromJSON(inputs.run_macos && '["windows-2025","ubuntu-24.04","ubuntu-24.04-arm","macos-15"]' || '["windows-2025","ubuntu-24.04","ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
