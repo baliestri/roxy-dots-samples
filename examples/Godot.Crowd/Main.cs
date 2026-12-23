@@ -154,7 +154,8 @@ public partial class Main : Node3D {
       return;
     }
 
-    _results.Add(new BenchmarkResult(_modes[_modeIndex], count, _frames.Percentile(0.5), _frames.Percentile(0.95),
+    _results.Add(new BenchmarkResult(_modes[_modeIndex].ToString(), count, _frames.Percentile(0.5),
+      _frames.Percentile(0.95),
       _copies.Percentile(0.5)));
 
     _modeIndex = (_modeIndex + 1) % _modes.Length;
@@ -167,7 +168,7 @@ public partial class Main : Node3D {
       return;
     }
 
-    GD.Print(BenchmarkReport.Format(DescribeEnvironment(), _results));
+    GD.Print(BenchmarkReport.Format(DescribeEnvironment(), "Copy", _results));
     SetProcess(false);
     GetTree().Quit();
   }

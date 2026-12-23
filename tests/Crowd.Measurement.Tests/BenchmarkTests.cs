@@ -1,10 +1,7 @@
 // Copyright (c) Bruno Sales <me@baliestri.dev>. Licensed under the zlib/libpng License.
 // See the LICENSE file in the repository root for full license text.
 
-using CrowdSample.Drawing;
-using CrowdSample.Measurement;
-
-namespace CrowdSample.Tests;
+namespace CrowdSample.Measurement.Tests;
 
 public sealed class BenchmarkTests {
   [Fact]
@@ -28,9 +25,11 @@ public sealed class BenchmarkTests {
   [Fact]
   public void The_report_is_a_markdown_table() {
     var report =
-      BenchmarkReport.Format("Test machine", [new BenchmarkResult(DrawingMode.Nodes, 50_000, 1.234, 5, 0.5)]);
+      BenchmarkReport.Format("Test machine", "Copy", [new BenchmarkResult("Nodes", 50_000, 1.234, 5, 0.5)]);
 
-    Assert.StartsWith("Test machine\n\n| Entities |", report, StringComparison.Ordinal);
+    Assert.StartsWith(
+      "Test machine\n\n| Entities | Mode | Frame median (ms) | Frame p95 (ms) | Copy median (ms) |\n", report,
+      StringComparison.Ordinal);
     Assert.EndsWith("| 50,000 | Nodes | 1.23 | 5.00 | 0.50 |\n", report, StringComparison.Ordinal);
   }
 }

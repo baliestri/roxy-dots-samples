@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Examples/">
+    <Project Path="examples/Crowd.Measurement/Crowd.Measurement.csproj" />
+    <Project Path="examples/Stride.Crowd/Stride.Crowd.csproj" />
+  </Folder>
+  <Folder Name="/External/">
+    <Project Path="external/roxy-dots/source/Roxy.Entities.CodeAnalysis/Roxy.Entities.CodeAnalysis.csproj" />
+    <Project Path="external/roxy-dots/source/Roxy.Entities.Stride/Roxy.Entities.Stride.csproj" />
+    <Project Path="external/roxy-dots/source/Roxy.Entities/Roxy.Entities.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/Stride.Crowd.Tests/Stride.Crowd.Tests.csproj" />
+  </Folder>
+</Solution>

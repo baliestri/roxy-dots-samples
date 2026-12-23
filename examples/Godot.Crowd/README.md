@@ -57,7 +57,7 @@ Differences of a fraction of a millisecond between rows are within the noise of 
 
 - `Simulation/` — The World, its components, and the system that moves the crowd. It never draws.
 - `Drawing/` — The two drawing modes behind `ICrowdDrawing`.
-- `Measurement/` — Frame samples, benchmark arguments, and the report.
 - `Main.cs` — Owns the simulation and the drawing, handles input, and runs the benchmark.
 
-`tests/Godot.Crowd.Tests` covers the simulation and the measurement without the engine.
+`examples/Crowd.Measurement` has the frame samples, benchmark arguments, and report that all crowd samples share.
+`tests/Godot.Crowd.Tests` covers the simulation without the engine.
