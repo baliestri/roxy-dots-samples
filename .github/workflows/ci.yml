@@ -321,7 +321,7 @@ jobs:
       - name: Run both drawing modes in the headless engine
         run: ./.github/scripts/smoke-godot-crowd.sh
 
-  sprites:
+  monogame-fna:
     name: MonoGame & FNA crowd smokes
     needs: changes
     if: needs.changes.outputs.run_dotnet == 'true'
@@ -348,13 +348,13 @@ jobs:
 
       - name: Build the samples
         run: |
-          for sample in MonoGame.Crowd Fna.Crowd; do
-            dotnet restore "examples/Sprite.Crowd/${sample}" --locked-mode
-            dotnet build "examples/Sprite.Crowd/${sample}" -c Release --no-restore
+          for sample in Sprite.Crowd/MonoGame.Crowd Sprite.Crowd/Fna.Crowd Model.Crowd/MonoGame.Crowd3D Model.Crowd/Fna.Crowd3D; do
+            dotnet restore "examples/${sample}" --locked-mode
+            dotnet build "examples/${sample}" -c Release --no-restore
           done
 
       - name: Run every mode in a virtual display
-        run: ./.github/scripts/smoke-sprite-crowd.sh
+        run: ./.github/scripts/smoke-monogame-fna.sh
 
   stride:
     name: Stride sample

@@ -69,12 +69,14 @@ run = "dotnet run --project examples/Model.Crowd/MonoGame.Crowd3D -c Release"
 description = "Run the 3D crowd sample on FNA"
 run = "dotnet run --project examples/Model.Crowd/Fna.Crowd3D -c Release"
 
-[tasks."sprite:crowd:smoke"]
-description = "Run the MonoGame and FNA crowd samples in a virtual display (Linux, with xvfb-run)"
+[tasks."monogame:fna:smoke"]
+description = "Run the 2D and 3D samples on MonoGame and FNA in a virtual display (Linux, with xvfb-run)"
 run = [
   "dotnet build examples/Sprite.Crowd/MonoGame.Crowd -c Release",
   "dotnet build examples/Sprite.Crowd/Fna.Crowd -c Release",
-  "./.github/scripts/smoke-sprite-crowd.sh",
+  "dotnet build examples/Model.Crowd/MonoGame.Crowd3D -c Release",
+  "dotnet build examples/Model.Crowd/Fna.Crowd3D -c Release",
+  "./.github/scripts/smoke-monogame-fna.sh",
 ]
 
 [tasks."stride:restore"]

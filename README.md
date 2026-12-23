@@ -95,7 +95,7 @@ mise run monogame:crowd     # Run the 2D crowd sample on MonoGame
 mise run fna:crowd          # Run the 2D crowd sample on FNA
 mise run monogame:crowd3d   # Run the 3D crowd sample on MonoGame
 mise run fna:crowd3d        # Run the 3D crowd sample on FNA
-mise run sprite:crowd:smoke # Run the MonoGame and FNA samples in a virtual display (Linux)
+mise run monogame:fna:smoke # Run the 2D and 3D samples on MonoGame and FNA in a virtual display (Linux)
 mise run stride:crowd       # Run the Stride crowd sample
 mise run stride:crowd:smoke # Run the Stride crowd sample in a virtual display (Linux x64)
 mise run stride:validate    # Build, inspect, format, and test the Stride sample
