@@ -12,6 +12,7 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/Examples/">
+    <Project Path="examples/Crowd.Measurement/Crowd.Measurement.csproj" />
     <Project Path="examples/Godot.Crowd/Godot.Crowd.csproj">
       <BuildType Solution="Release|*" Project="Debug" />
     </Project>
@@ -26,6 +27,7 @@
     <Project Path="examples/Frontier/Frontier.Wasm/Frontier.Wasm.csproj" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="tests/Crowd.Measurement.Tests/Crowd.Measurement.Tests.csproj" />
     <Project Path="tests/Frontier.Tests/Frontier.Tests.csproj" />
     <Project Path="tests/Godot.Crowd.Tests/Godot.Crowd.Tests.csproj" />
     <Project Path="tests/Roxy.Examples.Games.Tests/Roxy.Examples.Games.Tests.csproj" />

@@ -140,9 +140,13 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "crowd.measurement": {
+        "type": "Project"
+      },
       "godot.crowd": {
         "type": "Project",
         "dependencies": {
+          "Crowd.Measurement": "[1.0.0, )",
           "GodotSharp": "[4.8.0, )",
           "GodotSharpEditor": "[4.8.0, )",
           "Roxy.Entities.Godot": "[1.3.0, )"

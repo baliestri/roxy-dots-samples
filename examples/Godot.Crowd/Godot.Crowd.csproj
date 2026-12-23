@@ -9,5 +9,6 @@
 
   <ItemGroup>
     <PackageReference Include="Roxy.Entities.Godot" />
+    <ProjectReference Include="../Crowd.Measurement/Crowd.Measurement.csproj" />
   </ItemGroup>
 </Project>
