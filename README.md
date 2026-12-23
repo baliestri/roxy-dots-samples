@@ -46,6 +46,8 @@ Six playable mini-games, each exercising a distinct slice of `Roxy.Entities`:
 - `examples/Sprite.Crowd` — The same 2D crowd on MonoGame and on FNA, moved by a system, a parallel system, or one object
   per walker for comparison, with tests in `tests/Sprite.Crowd.Tests`. See
   [examples/Sprite.Crowd/README.md](examples/Sprite.Crowd/README.md).
+- `examples/Model.Crowd` — A 3D crowd on MonoGame and on FNA, drawn with one instanced call, or with one call per walker for
+  comparison, with tests in `tests/Model.Crowd.Tests`. See [examples/Model.Crowd/README.md](examples/Model.Crowd/README.md).
 - `examples/Stride.Crowd` — Stride 4.5 game that draws up to 50,000 moving entities through one instanced model, or with one
   Stride entity per walker for comparison, with tests in `tests/Stride.Crowd.Tests`. It is in its own solution,
   `Roxy.Samples.Stride.slnx`, and is the only sample that needs the Git submodule. See
@@ -89,9 +91,11 @@ mise run games:run          # Run the 2D mini-games interactive browser showcase
 mise run games:wasm         # Publish and smoke-test Roxy.Examples.Games.Wasm on Node.js
 mise run games:wasm:aot     # Publish with Emscripten AOT and smoke-test on Node.js
 mise run godot:crowd:smoke  # Run the Godot crowd sample in the headless engine (Linux x64)
-mise run monogame:crowd     # Run the MonoGame crowd sample
-mise run fna:crowd          # Run the FNA crowd sample
-mise run sprite:crowd:smoke # Run the MonoGame and FNA samples in a virtual display (Linux)
+mise run monogame:crowd     # Run the 2D crowd sample on MonoGame
+mise run fna:crowd          # Run the 2D crowd sample on FNA
+mise run monogame:crowd3d   # Run the 3D crowd sample on MonoGame
+mise run fna:crowd3d        # Run the 3D crowd sample on FNA
+mise run monogame:fna:smoke # Run the 2D and 3D samples on MonoGame and FNA in a virtual display (Linux)
 mise run stride:crowd       # Run the Stride crowd sample
 mise run stride:crowd:smoke # Run the Stride crowd sample in a virtual display (Linux x64)
 mise run stride:validate    # Build, inspect, format, and test the Stride sample

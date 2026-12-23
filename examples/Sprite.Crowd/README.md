@@ -11,7 +11,7 @@ files in `Shared/`.
 | `Objects`  | One object per walker, moved in a loop on one thread            |
 
 All modes run the same movement from the same seed and draw the same squares, so the comparison isolates the cost of
-updating. MonoGame and FNA have no scene nodes, so there is no cost per node to remove.
+updating. [Model Crowd](../Model.Crowd/README.md) compares ways of drawing a crowd in 3D.
 
 ## What to expect
 

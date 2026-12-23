@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "FNA.NET": {
+        "type": "Direct",
+        "requested": "[2.2.11.2602, )",
+        "resolved": "2.2.11.2602",
+        "contentHash": "ZOYrsL43Jl+RrE0hoaZluuDvImGR/j3JE7K7oi6txkhM2I7qZ0EZJUFOMzW0GuPSSzxDARB6mTFVI3P9+SvBBg==",
+        "dependencies": {
+          "FNA.NET.NativeAssets": "2.1.2.2602",
+          "NVorbis": "0.10.5"
+        }
+      },
+      "Meziantou.Analyzer": {
+        "type": "Direct",
+        "requested": "[3.0.359, )",
+        "resolved": "3.0.359",
+        "contentHash": "CBaezvN539ze4Sdr357ulqInzj5KpEWLNNDy+OGwLFPD64MWzG0cxylnuHteoTyFZd/97d8o8NB7qsxIfJL6TA=="
+      },
+      "Roxy.Entities": {
+        "type": "Direct",
+        "requested": "[1.3.0, )",
+        "resolved": "1.3.0",
+        "contentHash": "XTxyV8BE598cu0Smb0VUHAsUbStrhmAo4sVwZ/R2uoPjREZYjDh8w/5bnHLyiCgTlZqjdK7lmWxnohNzayFM0w=="
+      },
+      "FNA.NET.NativeAssets": {
+        "type": "Transitive",
+        "resolved": "2.1.2.2602",
+        "contentHash": "jhc9NZf2FTDHwivTGocvSs2I8Ai/8ZElnUJAJRDIWFxltK8Q7LxMmFnfOcfzx8Tcv11OFDSWgzK9mYGQ+ZOZfw=="
+      },
+      "NVorbis": {
+        "type": "Transitive",
+        "resolved": "0.10.5",
+        "contentHash": "o+IptCG4Avze39HrGeztC+xIp6fOOwGVAwkoa1J++4Ji1WmZ+KIKlFl5wsgxsXqBkmdpfs/vFSUproiLKYa2bw=="
+      },
+      "crowd.measurement": {
+        "type": "Project"
+      }
+    }
+  }
+}
