@@ -9,5 +9,5 @@ public enum DrawingMode {
   Crowd,
 
   /// <summary>One Stride entity with a model per walker.</summary>
-  Entities
+  StrideEntities
 }

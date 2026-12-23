@@ -3,10 +3,10 @@
 A desktop [Stride](https://www.stride3d.net) 4.5 game that moves a crowd with
 [Roxy DOTS](https://github.com/baliestri/roxy-dots) and draws it in two ways:
 
-| Mode       | Drawing                                                                     |
-| ---------- | --------------------------------------------------------------------------- |
-| `Crowd`    | `CrowdRenderer<TTag>` from `Roxy.Entities.Stride`, and one instanced model  |
-| `Entities` | One Stride entity with a model per walker, updated from the same transforms |
+| Mode             | Drawing                                                                     |
+| ---------------- | --------------------------------------------------------------------------- |
+| `Crowd`          | `CrowdRenderer<TTag>` from `Roxy.Entities.Stride`, and one instanced model  |
+| `StrideEntities` | One Stride entity with a model per walker, updated from the same transforms |
 
 Both modes share the simulation, model, camera, and lights, so the comparison isolates the cost of drawing. It does not
 compare Roxy DOTS with game logic written in Stride scripts. The scene is created in code, without Game Studio.
@@ -55,14 +55,14 @@ These are measurements from one machine, not performance targets. Yours will dif
 AMD Ryzen 5 5600G with Radeon Graphics, NVIDIA GeForce RTX 3060, Windows, 1280x720, Stride 4.5.0,
 Vulkan, .NET 10.0.16, Roxy.Entities.Stride 1.3.0
 
-| Entities | Mode     | Frame median (ms) | Frame p95 (ms) | Copy median (ms) |
-| -------: | -------- | ----------------: | -------------: | ---------------: |
-|    1,000 | Crowd    |              0.60 |           1.30 |             0.11 |
-|    1,000 | Entities |              2.24 |           4.41 |             0.04 |
-|   10,000 | Crowd    |              0.98 |           1.52 |             0.61 |
-|   10,000 | Entities |              9.77 |          11.94 |             0.32 |
-|   50,000 | Crowd    |              2.10 |           2.70 |             1.22 |
-|   50,000 | Entities |             51.08 |          62.38 |             1.10 |
+| Entities | Mode           | Frame median (ms) | Frame p95 (ms) | Copy median (ms) |
+| -------: | -------------- | ----------------: | -------------: | ---------------: |
+|    1,000 | Crowd          |              0.60 |           1.30 |             0.11 |
+|    1,000 | StrideEntities |              2.24 |           4.41 |             0.04 |
+|   10,000 | Crowd          |              0.98 |           1.52 |             0.61 |
+|   10,000 | StrideEntities |              9.77 |          11.94 |             0.32 |
+|   50,000 | Crowd          |              2.10 |           2.70 |             1.22 |
+|   50,000 | StrideEntities |             51.08 |          62.38 |             1.10 |
 
 `Crowd` copies more, because Stride also needs the inverse of every transform. It saves far more when drawing.
 

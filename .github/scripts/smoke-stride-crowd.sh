@@ -24,7 +24,7 @@ if [ "$status" -ne 0 ]; then
 fi
 
 for count in 1,000 10,000 50,000; do
-  for mode in Crowd Entities; do
+  for mode in Crowd StrideEntities; do
     if ! grep -Fq "| ${count} | ${mode} |" <<<"$output"; then
       echo "The report has no row for '${count} | ${mode}'." >&2
       exit 1
