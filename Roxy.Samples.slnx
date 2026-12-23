@@ -26,6 +26,10 @@
     <Project Path="examples/Frontier/Frontier.Simulation/Frontier.Simulation.csproj" />
     <Project Path="examples/Frontier/Frontier.Wasm/Frontier.Wasm.csproj" />
   </Folder>
+  <Folder Name="/Examples/Model.Crowd/">
+    <Project Path="examples/Model.Crowd/Fna.Crowd3D/Fna.Crowd3D.csproj" />
+    <Project Path="examples/Model.Crowd/MonoGame.Crowd3D/MonoGame.Crowd3D.csproj" />
+  </Folder>
   <Folder Name="/Examples/Sprite.Crowd/">
     <Project Path="examples/Sprite.Crowd/Fna.Crowd/Fna.Crowd.csproj" />
     <Project Path="examples/Sprite.Crowd/MonoGame.Crowd/MonoGame.Crowd.csproj" />
@@ -34,6 +38,7 @@
     <Project Path="tests/Crowd.Measurement.Tests/Crowd.Measurement.Tests.csproj" />
     <Project Path="tests/Frontier.Tests/Frontier.Tests.csproj" />
     <Project Path="tests/Godot.Crowd.Tests/Godot.Crowd.Tests.csproj" />
+    <Project Path="tests/Model.Crowd.Tests/Model.Crowd.Tests.csproj" />
     <Project Path="tests/Roxy.Examples.Games.Tests/Roxy.Examples.Games.Tests.csproj" />
     <Project Path="tests/Sprite.Crowd.Tests/Sprite.Crowd.Tests.csproj" />
   </Folder>

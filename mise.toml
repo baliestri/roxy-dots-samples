@@ -54,12 +54,20 @@ description = "Run the Godot crowd sample in the headless engine (Linux x64)"
 run = "./.github/scripts/smoke-godot-crowd.sh"
 
 [tasks."monogame:crowd"]
-description = "Run the MonoGame crowd sample"
+description = "Run the 2D crowd sample on MonoGame"
 run = "dotnet run --project examples/Sprite.Crowd/MonoGame.Crowd -c Release"
 
 [tasks."fna:crowd"]
-description = "Run the FNA crowd sample"
+description = "Run the 2D crowd sample on FNA"
 run = "dotnet run --project examples/Sprite.Crowd/Fna.Crowd -c Release"
+
+[tasks."monogame:crowd3d"]
+description = "Run the 3D crowd sample on MonoGame"
+run = "dotnet run --project examples/Model.Crowd/MonoGame.Crowd3D -c Release"
+
+[tasks."fna:crowd3d"]
+description = "Run the 3D crowd sample on FNA"
+run = "dotnet run --project examples/Model.Crowd/Fna.Crowd3D -c Release"
 
 [tasks."sprite:crowd:smoke"]
 description = "Run the MonoGame and FNA crowd samples in a virtual display (Linux, with xvfb-run)"
