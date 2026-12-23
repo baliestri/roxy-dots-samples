@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>CrowdSample</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- Both are always restored, so the lock file does not depend on the system. -->
+    <RuntimeIdentifiers>linux-x64;win-x64</RuntimeIdentifiers>
+    <!-- Stride chooses its graphics API from this: Direct3D on Windows, and Vulkan on Linux. -->
+    <RuntimeIdentifier Condition="$([MSBuild]::IsOSPlatform('Windows'))">win-x64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="$([MSBuild]::IsOSPlatform('Linux'))">linux-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Only its build step, which compiles the shaders of the engine. -->
+    <PackageReference Include="Stride.AssetCompiler" IncludeAssets="build;buildTransitive" />
+    <ProjectReference Include="../Crowd.Measurement/Crowd.Measurement.csproj" />
+    <!-- Not on NuGet.org yet. A reference to the package Roxy.Entities.Stride replaces these two when it is. -->
+    <ProjectReference Include="../../external/roxy-dots/source/Roxy.Entities.Stride/Roxy.Entities.Stride.csproj" />
+    <ProjectReference
+      Include="../../external/roxy-dots/source/Roxy.Entities.CodeAnalysis/Roxy.Entities.CodeAnalysis.csproj"
+      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

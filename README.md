@@ -2,7 +2,7 @@
 
 End-to-end sample applications and interactive mini-games built on
 [Roxy DOTS](https://github.com/baliestri/roxy-dots), demonstrating the runtime in plain .NET, in browser
-WebAssembly without a game engine, and inside Godot, MonoGame, and FNA.
+WebAssembly without a game engine, and inside Godot, Stride, MonoGame, and FNA.
 
 Every mini-game lives in an engine-agnostic .NET library (`Roxy.Examples.Games`) that steps ECS worlds and
 writes flat drawing primitives into an unmanaged `RenderBuffer`. A thin `browser-wasm` host
@@ -46,6 +46,10 @@ Six playable mini-games, each exercising a distinct slice of `Roxy.Entities`:
 - `examples/Sprite.Crowd` — The same 2D crowd on MonoGame and on FNA, moved by a system, a parallel system, or one object
   per walker for comparison, with tests in `tests/Sprite.Crowd.Tests`. See
   [examples/Sprite.Crowd/README.md](examples/Sprite.Crowd/README.md).
+- `examples/Stride.Crowd` — Stride 4.5 game that draws up to 50,000 moving entities through one instanced model, or with one
+  Stride entity per walker for comparison, with tests in `tests/Stride.Crowd.Tests`. It is in its own solution,
+  `Roxy.Samples.Stride.slnx`, and is the only sample that needs the Git submodule. See
+  [examples/Stride.Crowd/README.md](examples/Stride.Crowd/README.md).
 - `examples/Crowd.Measurement` — Frame samples, benchmark arguments, and the report that the crowd samples share, with tests
   in `tests/Crowd.Measurement.Tests`.
 - `examples/Roxy.Examples.Games` — Engine-independent simulation library (`net10.0`): `GameHost`, `IMiniGame`,
@@ -88,6 +92,9 @@ mise run godot:crowd:smoke  # Run the Godot crowd sample in the headless engine 
 mise run monogame:crowd     # Run the MonoGame crowd sample
 mise run fna:crowd          # Run the FNA crowd sample
 mise run sprite:crowd:smoke # Run the MonoGame and FNA samples in a virtual display (Linux)
+mise run stride:crowd       # Run the Stride crowd sample
+mise run stride:crowd:smoke # Run the Stride crowd sample in a virtual display (Linux x64)
+mise run stride:validate    # Build, inspect, format, and test the Stride sample
 mise run validate           # Build, InspectCode, CleanupCode, Debug/Release tests, and Frontier checks
 ```
 

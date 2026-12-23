@@ -69,6 +69,37 @@ run = [
   "./.github/scripts/smoke-sprite-crowd.sh",
 ]
 
+[tasks."stride:restore"]
+description = "Get the submodule and restore Roxy.Samples.Stride.slnx, with what its asset compiler needs on Linux"
+run = [
+  "git submodule update --init",
+  "dotnet restore external/roxy-dots/tests/Roxy.Entities.Stride.Smoke.Restore",
+  "dotnet restore Roxy.Samples.Stride.slnx",
+]
+
+[tasks."stride:crowd"]
+description = "Run the Stride crowd sample"
+depends = ["stride:restore"]
+run = "dotnet run --project examples/Stride.Crowd -c Release"
+
+[tasks."stride:crowd:smoke"]
+description = "Run the Stride crowd sample in a virtual display (Linux x64, with xvfb-run and lavapipe)"
+depends = ["stride:restore"]
+run = [
+  "dotnet build examples/Stride.Crowd -c Release --no-restore",
+  "./.github/scripts/smoke-stride-crowd.sh",
+]
+
+[tasks."stride:validate"]
+description = "Run inspectcode, cleanupcode, builds, and tests on Roxy.Samples.Stride.slnx"
+depends = ["stride:restore"]
+run = [
+  "dotnet build Roxy.Samples.Stride.slnx -c Debug --no-restore",
+  "./.github/scripts/inspect-stride-crowd.sh",
+  "dotnet build Roxy.Samples.Stride.slnx -c Release --no-restore",
+  "dotnet test --project tests/Stride.Crowd.Tests -c Release --no-build -- --minimum-expected-tests 1",
+]
+
 [tasks."frontier:cli"]
 description = "Run Frontier native CLI simulation with snapshot verification"
 run = "dotnet run --project examples/Frontier/Frontier.Cli/Frontier.Cli.csproj -c Release -- --seed 42 --ticks 600 --verify-snapshot"
