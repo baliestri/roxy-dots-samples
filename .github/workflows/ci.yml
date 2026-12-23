@@ -310,6 +310,41 @@ jobs:
       - name: Run both drawing modes in the headless engine
         run: ./.github/scripts/smoke-godot-crowd.sh
 
+  sprites:
+    name: MonoGame & FNA crowd smokes
+    needs: changes
+    if: needs.changes.outputs.run_dotnet == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.target_ref }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install virtual display and software OpenGL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1 libegl1 libgl1-mesa-dri
+
+      - name: Build the samples
+        run: |
+          for sample in MonoGame.Crowd Fna.Crowd; do
+            dotnet restore "examples/Sprite.Crowd/${sample}" --locked-mode
+            dotnet build "examples/Sprite.Crowd/${sample}" -c Release --no-restore
+          done
+
+      - name: Run every mode in a virtual display
+        run: ./.github/scripts/smoke-sprite-crowd.sh
+
   dependency-audit:
     name: NuGet vulnerability audit
     needs: changes
