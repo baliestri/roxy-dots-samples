@@ -24,14 +24,14 @@
       "frontier.simulation": {
         "type": "Project",
         "dependencies": {
-          "Roxy.Entities": "[1.0.0, )"
+          "Roxy.Entities": "[1.3.0, )"
         }
       },
       "Roxy.Entities": {
         "type": "CentralTransitive",
-        "requested": "[1.0.0, )",
-        "resolved": "1.0.0",
-        "contentHash": "Rs0maxmvpsHW9wYIxVaINMvDFdhYjACl+hAFFLOwP++MnotzWgB1QL+v/ow0wMYRM5zE9htLV+kGM5aUSLxBOg=="
+        "requested": "[1.3.0, )",
+        "resolved": "1.3.0",
+        "contentHash": "XTxyV8BE598cu0Smb0VUHAsUbStrhmAo4sVwZ/R2uoPjREZYjDh8w/5bnHLyiCgTlZqjdK7lmWxnohNzayFM0w=="
       }
     }
   }
