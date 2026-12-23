@@ -54,6 +54,7 @@ jobs:
     outputs:
       run_dotnet: ${{ inputs.force_all || steps.filter.outputs.dotnet == 'true' || steps.filter.outputs.workflows == 'true' }}
       run_wasm: ${{ inputs.force_all || steps.filter.outputs.wasm == 'true' || steps.filter.outputs.workflows == 'true' }}
+      run_stride: ${{ inputs.force_all || steps.filter.outputs.stride == 'true' || steps.filter.outputs.workflows == 'true' }}
       run_audit: ${{ inputs.force_all || steps.filter.outputs.dependencies == 'true' || steps.filter.outputs.workflows == 'true' }}
     steps:
       - name: Checkout repository
@@ -70,10 +71,11 @@ jobs:
         if: ${{ !inputs.force_all }}
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
+          # The Stride sample is only in Roxy.Samples.Stride.slnx, so a change to it alone runs only the stride job.
           filters: |
             dotnet:
-              - 'examples/**'
-              - 'tests/**'
+              - 'examples/!(Stride.Crowd)/**'
+              - 'tests/!(Stride.Crowd.Tests)/**'
               - 'Roxy.Samples.slnx'
               - 'Roxy.Samples.sln.DotSettings*'
               - '.editorconfig'
@@ -82,22 +84,31 @@ jobs:
               - 'global.json'
               - 'dotnet-tools.json'
               - 'NuGet.config'
-              - '**/packages.lock.json'
             wasm:
-              - 'examples/**'
+              - 'examples/!(Stride.Crowd)/**'
               - 'Directory.Build.props'
               - 'Directory.Packages.props'
               - 'global.json'
               - 'NuGet.config'
-              - '**/packages.lock.json'
             dependencies:
-              - 'examples/**'
-              - 'tests/**'
+              - 'examples/!(Stride.Crowd)/**'
+              - 'tests/!(Stride.Crowd.Tests)/**'
               - 'Directory.Build.props'
               - 'Directory.Packages.props'
               - 'global.json'
               - 'NuGet.config'
-              - '**/packages.lock.json'
+            stride:
+              - 'examples/{Crowd.Measurement,Stride.Crowd}/**'
+              - 'tests/Stride.Crowd.Tests/**'
+              - 'external/**'
+              - '.gitmodules'
+              - 'Roxy.Samples.Stride.slnx'
+              - '.editorconfig'
+              - 'Directory.Build.props'
+              - 'Directory.Packages.props'
+              - 'global.json'
+              - 'dotnet-tools.json'
+              - 'NuGet.config'
             workflows:
               - '.github/scripts/**'
               - '.github/workflows/**'
@@ -345,6 +356,58 @@ jobs:
       - name: Run every mode in a virtual display
         run: ./.github/scripts/smoke-sprite-crowd.sh
 
+  stride:
+    name: Stride sample
+    needs: changes
+    if: needs.changes.outputs.run_stride == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.target_ref }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+          submodules: true
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install virtual display, software Vulkan, and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth mesa-vulkan-drivers libvulkan1 libopenal1 fonts-liberation
+
+      - name: Restore local .NET tools
+        run: dotnet tool restore
+
+      - name: Restore packages
+        run: |
+          dotnet restore external/roxy-dots/tests/Roxy.Entities.Stride.Smoke.Restore --locked-mode
+          dotnet restore Roxy.Samples.Stride.slnx --locked-mode
+
+      - name: Check NuGet dependencies for known vulnerabilities
+        run: ./.github/scripts/audit-packages.sh Roxy.Samples.Stride.slnx
+
+      - name: Build solution (Debug)
+        run: dotnet build Roxy.Samples.Stride.slnx -c Debug --no-restore
+
+      - name: Run ReSharper InspectCode and verify CleanupCode formatting
+        run: ./.github/scripts/inspect-stride-crowd.sh
+
+      - name: Build solution (Release)
+        run: dotnet build Roxy.Samples.Stride.slnx -c Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test --project tests/Stride.Crowd.Tests -c Release --no-build -- --minimum-expected-tests 1
+
+      - name: Run both drawing modes in a virtual display
+        run: ./.github/scripts/smoke-stride-crowd.sh
+
   dependency-audit:
     name: NuGet vulnerability audit
     needs: changes
@@ -372,13 +435,4 @@ jobs:
         run: dotnet restore Roxy.Samples.slnx --locked-mode
 
       - name: Check NuGet dependencies for known vulnerabilities
-        run: |
-          set -euo pipefail
-          report_path="$RUNNER_TEMP/vulnerable-packages.json"
-          dotnet list Roxy.Samples.slnx package --vulnerable --include-transitive --format json > "$report_path"
-          vuln_count=$(jq '[.projects[]?.frameworks[]? | (.topLevelPackages[]?, .transitivePackages[]?) | select(.vulnerabilities != null and (.vulnerabilities | length > 0))] | length' "$report_path")
-          if [ "$vuln_count" -ne 0 ]; then
-            cat "$report_path" >&2
-            echo "::error::Found ${vuln_count} vulnerable package reference(s)."
-            exit 1
-          fi
+        run: ./.github/scripts/audit-packages.sh Roxy.Samples.slnx
