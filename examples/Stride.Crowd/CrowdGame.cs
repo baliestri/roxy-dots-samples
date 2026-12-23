@@ -22,7 +22,7 @@ public sealed class CrowdGame : Game {
   private const double HUD_INTERVAL_MS = 250;
 
   private readonly static int[] _counts = [1_000, 10_000, 50_000];
-  private readonly static DrawingMode[] _modes = [DrawingMode.Crowd, DrawingMode.Entities];
+  private readonly static DrawingMode[] _modes = [DrawingMode.Crowd, DrawingMode.StrideEntities];
 
   private readonly BenchmarkOptions? _benchmark;
   private readonly FrameSamples _copies;
@@ -126,7 +126,7 @@ public sealed class CrowdGame : Game {
     _simulation = new CrowdSimulation(_counts[_countIndex]);
     _drawing = _modes[_modeIndex] switch {
       DrawingMode.Crowd => new InstancedDrawing(this, _simulation, _scene.Model),
-      DrawingMode.Entities => new EntityDrawing(this, _simulation, _scene.Model),
+      DrawingMode.StrideEntities => new EntityDrawing(this, _simulation, _scene.Model),
       var mode => throw new InvalidOperationException($"Unknown drawing mode '{mode}'.")
     };
     _scene.Frame(_simulation.HalfExtent);
