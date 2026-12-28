@@ -2,7 +2,8 @@
 
 End-to-end sample applications and interactive mini-games built on
 [Roxy DOTS](https://github.com/baliestri/roxy-dots), demonstrating the runtime in plain .NET, in a
-simulation that is not a game, in browser WebAssembly without a game engine, and inside Godot, Stride, MonoGame, and FNA.
+simulation that is not a game, in a web service, in browser WebAssembly without a game engine, and inside Godot, Stride,
+MonoGame, and FNA.
 
 Every mini-game lives in an engine-agnostic .NET library (`MiniGames`) that steps ECS worlds and writes flat
 drawing primitives into an unmanaged `RenderBuffer`. A thin `browser-wasm` host (`MiniGames.Wasm`) forwards
@@ -40,6 +41,9 @@ Six playable mini-games, each exercising a distinct slice of `Roxy.Entities`:
   `browser-wasm`, and a custom TypeScript + WebGPU/WGSL renderer (`Frontier.Simulation`, `Frontier.Rendering`,
   `Frontier.Bridge`, `Frontier.Cli`, `Frontier.Wasm`, `Frontier.Web`), with tests in `tests/Frontier.Tests`.
   See [examples/Frontier/README.md](examples/Frontier/README.md) for Frontier-specific instructions.
+- `examples/Device.Fleet` — ASP.NET Core service that keeps 100,000 devices in a World, with alerts, a live page, and snapshots
+  that survive a restart, with tests in `tests/Device.Fleet.Tests`. See
+  [examples/Device.Fleet/README.md](examples/Device.Fleet/README.md).
 - `examples/Epidemic` — Terminal program that simulates an epidemic with a million agents, checks it against the SIR model, and
   writes the curve as CSV and the map as images, with tests in `tests/Epidemic.Tests`. See
   [examples/Epidemic/README.md](examples/Epidemic/README.md).
@@ -94,12 +98,14 @@ of them:
 | ------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `devenv tasks run roxy:build`         | Builds the solution in Debug, or in Release with `roxy:build-release`                         |
 | `devenv tasks run roxy:test`          | Runs all tests in Debug, or in Release with `roxy:test-release`                               |
-| `devenv tasks run roxy:validate`      | Builds, inspects, formats, lints, and tests, then checks Epidemic and Frontier                |
+| `devenv tasks run roxy:validate`      | Builds, inspects, formats, lints, and tests, then checks Device.Fleet, Epidemic, and Frontier |
 | `devenv tasks run frontier:cli`       | Runs the native Frontier simulation and verifies its snapshot                                 |
 | `devenv tasks run frontier:web-dev`   | Builds Frontier.Wasm and starts the development server of Frontier.Web                        |
 | `devenv tasks run frontier:web-check` | Checks, tests, and builds Frontier.Web                                                        |
 | `devenv tasks run games:run`          | Serves the mini-games for the browser                                                         |
 | `devenv tasks run games:wasm`         | Publishes the mini-games and runs them on Node.js, or with Emscripten AOT in `games:wasm-aot` |
+| `devenv tasks run fleet:run`          | Starts the device fleet service with simulated devices                                        |
+| `devenv tasks run fleet:benchmark`    | Compares the device fleet in a World and in a concurrent dictionary                           |
 | `devenv tasks run epidemic:run`       | Simulates an epidemic with a million agents and writes its curve and maps                     |
 | `devenv tasks run epidemic:benchmark` | Compares the ways of simulating the epidemic                                                  |
 | `devenv tasks run monogame:crowd`     | Runs the 2D crowd on MonoGame, or the 3D crowd with `monogame:crowd3d`                        |
