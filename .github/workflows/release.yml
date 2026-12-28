@@ -209,7 +209,7 @@ jobs:
 
       - name: Restore WebAssembly showcase projects
         run: |
-          dotnet restore examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj --locked-mode
+          dotnet restore examples/MiniGames.Wasm/MiniGames.Wasm.csproj --locked-mode
           dotnet restore examples/Frontier/Frontier.Wasm/Frontier.Wasm.csproj --locked-mode
 
       - name: Publish, smoke-test, and assemble Pages bundle
@@ -227,7 +227,7 @@ jobs:
             aot_prop="true"
           fi
 
-          dotnet publish examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj \
+          dotnet publish examples/MiniGames.Wasm/MiniGames.Wasm.csproj \
             -c Release \
             --no-restore \
             -p:WasmAot="$aot_prop" \

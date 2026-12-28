@@ -4,10 +4,10 @@ End-to-end sample applications and interactive mini-games built on
 [Roxy DOTS](https://github.com/baliestri/roxy-dots), demonstrating the runtime in plain .NET, in browser
 WebAssembly without a game engine, and inside Godot, Stride, MonoGame, and FNA.
 
-Every mini-game lives in an engine-agnostic .NET library (`Roxy.Examples.Games`) that steps ECS worlds and
-writes flat drawing primitives into an unmanaged `RenderBuffer`. A thin `browser-wasm` host
-(`Roxy.Examples.Games.Wasm`) forwards input and reads that buffer directly from WebAssembly linear memory onto
-an HTML5 Canvas, alongside live ECS telemetry.
+Every mini-game lives in an engine-agnostic .NET library (`MiniGames`) that steps ECS worlds and writes flat
+drawing primitives into an unmanaged `RenderBuffer`. A thin `browser-wasm` host (`MiniGames.Wasm`) forwards
+input and reads that buffer directly from WebAssembly linear memory onto an HTML5 Canvas, alongside live ECS
+telemetry.
 
 ## What it showcases
 
@@ -54,12 +54,12 @@ Six playable mini-games, each exercising a distinct slice of `Roxy.Entities`:
   [examples/Stride.Crowd/README.md](examples/Stride.Crowd/README.md).
 - `examples/Crowd.Measurement` — Frame samples, benchmark arguments, and the report that the crowd samples share, with tests
   in `tests/Crowd.Measurement.Tests`.
-- `examples/Roxy.Examples.Games` — Engine-independent simulation library (`net10.0`): `GameHost`, `IMiniGame`,
+- `examples/MiniGames` — Engine-independent simulation library (`net10.0`): `GameHost`, `IMiniGame`,
   `TrackingAllocator`, unmanaged `RenderBuffer`, and the six mini-games.
-- `examples/Roxy.Examples.Games.Wasm` — `browser-wasm` host exposing `[JSExport]` entry points (`GameBridge`),
+- `examples/MiniGames.Wasm` — `browser-wasm` host exposing `[JSExport]` entry points (`GameBridge`),
   zero-copy typed-array canvas rendering (`wwwroot/renderer.mjs`), live ECS telemetry inspector, and a
   headless `--smoke` runner for Node.js and CI.
-- `tests/Roxy.Examples.Games.Tests` — xUnit v3 (`Microsoft.Testing.Platform`) test suite covering `GameHost`,
+- `tests/MiniGames.Tests` — xUnit v3 (`Microsoft.Testing.Platform`) test suite covering `GameHost`,
   `RenderBuffer`, simulation stepping, binary snapshots, entity remapping, and allocator tracking across all
   six mini-games.
 
@@ -78,7 +78,7 @@ To run the Frontier native simulation CLI or launch the WebAssembly showcases:
 
 ```sh
 dotnet run --project examples/Frontier/Frontier.Cli/Frontier.Cli.csproj -c Release -- --seed 42 --ticks 600 --verify-snapshot
-dotnet run --project examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj -c Release
+dotnet run --project examples/MiniGames.Wasm/MiniGames.Wasm.csproj -c Release
 ```
 
 If you use [mise](https://mise.jdx.dev/), `mise.toml` defines shortcuts for building, testing, static
@@ -88,7 +88,7 @@ analysis, Frontier CLI/WebGPU dev, and Node.js WebAssembly smoke runs (including
 mise run frontier:cli       # Run Frontier native CLI with snapshot verification
 mise run frontier:web:dev   # Build Frontier.Wasm and start Frontier.Web Vite dev server
 mise run games:run          # Run the 2D mini-games interactive browser showcase
-mise run games:wasm         # Publish and smoke-test Roxy.Examples.Games.Wasm on Node.js
+mise run games:wasm         # Publish and smoke-test MiniGames.Wasm on Node.js
 mise run games:wasm:aot     # Publish with Emscripten AOT and smoke-test on Node.js
 mise run godot:crowd:smoke  # Run the Godot crowd sample in the headless engine (Linux x64)
 mise run monogame:crowd     # Run the 2D crowd sample on MonoGame

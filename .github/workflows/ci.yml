@@ -235,13 +235,13 @@ jobs:
 
       - name: Restore WebAssembly showcase projects
         run: |
-          dotnet restore examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj --locked-mode
+          dotnet restore examples/MiniGames.Wasm/MiniGames.Wasm.csproj --locked-mode
           dotnet restore examples/Frontier/Frontier.Wasm/Frontier.Wasm.csproj --locked-mode
 
       - name: Publish and execute WASM smoke
         run: |
           set -euo pipefail
-          dotnet publish examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj \
+          dotnet publish examples/MiniGames.Wasm/MiniGames.Wasm.csproj \
             -c Release \
             --no-restore \
             -o artifacts/wasm/games-browser-wasm
@@ -256,7 +256,7 @@ jobs:
       - name: Publish and execute WASM AOT smoke
         run: |
           set -euo pipefail
-          dotnet publish examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj \
+          dotnet publish examples/MiniGames.Wasm/MiniGames.Wasm.csproj \
             -c Release \
             --no-restore \
             -p:WasmAot=true \

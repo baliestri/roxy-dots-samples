@@ -16,8 +16,8 @@
     <Project Path="examples/Godot.Crowd/Godot.Crowd.csproj">
       <BuildType Solution="Release|*" Project="Debug" />
     </Project>
-    <Project Path="examples/Roxy.Examples.Games/Roxy.Examples.Games.csproj" />
-    <Project Path="examples/Roxy.Examples.Games.Wasm/Roxy.Examples.Games.Wasm.csproj" />
+    <Project Path="examples/MiniGames/MiniGames.csproj" />
+    <Project Path="examples/MiniGames.Wasm/MiniGames.Wasm.csproj" />
   </Folder>
   <Folder Name="/Examples/Frontier/">
     <Project Path="examples/Frontier/Frontier.Bridge/Frontier.Bridge.csproj" />
@@ -39,7 +39,7 @@
     <Project Path="tests/Frontier.Tests/Frontier.Tests.csproj" />
     <Project Path="tests/Godot.Crowd.Tests/Godot.Crowd.Tests.csproj" />
     <Project Path="tests/Model.Crowd.Tests/Model.Crowd.Tests.csproj" />
-    <Project Path="tests/Roxy.Examples.Games.Tests/Roxy.Examples.Games.Tests.csproj" />
+    <Project Path="tests/MiniGames.Tests/MiniGames.Tests.csproj" />
     <Project Path="tests/Sprite.Crowd.Tests/Sprite.Crowd.Tests.csproj" />
   </Folder>
 </Solution>
