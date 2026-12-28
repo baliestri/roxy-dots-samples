@@ -11,6 +11,7 @@ let
 
   solution = "Roxy.Samples.slnx";
   strideSolution = "Roxy.Samples.Stride.slnx";
+  deviceFleet = "examples/Device.Fleet";
   epidemic = "examples/Epidemic";
   frontierCli = "examples/Frontier/Frontier.Cli/Frontier.Cli.csproj";
   frontierWasm = "examples/Frontier/Frontier.Wasm/Frontier.Wasm.csproj";
@@ -62,6 +63,7 @@ let
       git ls-files -z '*.sh' | xargs -0 shfmt --diff --indent 2 --case-indent
       git ls-files -z '*.md' | xargs -0 -r oxfmt --check
     '';
+    fleetSmoke = "dotnet run --project ${deviceFleet} -c Release -- --benchmark --rounds=1";
     epidemicSmoke = ''
       dotnet run --project ${epidemic} -c Release -- --agents=10000 --output=artifacts/epidemic-smoke
       dotnet run --project ${epidemic} -c Release -- --benchmark --days=5
@@ -172,7 +174,7 @@ in
     "roxy:lint" = task "Check the shell scripts and the Markdown" commands.lint;
     "roxy:validate" =
       task
-        "Build, inspect, format, lint, and test in Debug and Release, then check Epidemic and Frontier, in this order"
+        "Build, inspect, format, lint, and test in Debug and Release, then check Device.Fleet, Epidemic, and Frontier, in this order"
         (
           lib.concatStringsSep "\n" [
             commands.build
@@ -183,10 +185,16 @@ in
             commands.test
             commands.testRelease
             commands.frontierCli
+            commands.fleetSmoke
             commands.epidemicSmoke
             commands.frontierWebCheck
           ]
         );
+    "fleet:run" =
+      task "Start the device fleet service with simulated devices" "dotnet run --project ${deviceFleet} -c Release";
+    "fleet:benchmark" =
+      task "Compare the device fleet in a World and in a concurrent dictionary" "dotnet run --project ${deviceFleet} -c Release -- --benchmark";
+    "fleet:smoke" = task "Run a short benchmark of the device fleet" commands.fleetSmoke;
     "epidemic:run" =
       task "Simulate an epidemic with a million agents and write its curve and maps" "dotnet run --project ${epidemic} -c Release -- --output=artifacts/epidemic";
     "epidemic:benchmark" =

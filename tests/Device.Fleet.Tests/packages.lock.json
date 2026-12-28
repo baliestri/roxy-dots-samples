@@ -127,9 +127,13 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "crowd.measurement": {
+        "type": "Project"
+      },
       "device.fleet": {
         "type": "Project",
         "dependencies": {
+          "Crowd.Measurement": "[1.0.0, )",
           "Roxy.Entities": "[1.4.0, )"
         }
       },
