@@ -6,13 +6,16 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 folder=examples/Stride.Crowd/bin/Release/net10.0/linux-x64
 
-# Fedora adds the architecture to the name.
-drivers=(/usr/share/vulkan/icd.d/lvp_icd*.json)
-if [ ! -f "${drivers[0]}" ]; then
+# devenv sets its own driver. Fedora adds the architecture to the name.
+if [ -z "${VK_DRIVER_FILES:-}" ]; then
+  drivers=(/usr/share/vulkan/icd.d/lvp_icd*.json)
+  VK_DRIVER_FILES="${drivers[0]}"
+fi
+if [ ! -f "$VK_DRIVER_FILES" ]; then
   echo "The lavapipe Vulkan driver of Mesa is not installed." >&2
   exit 1
 fi
-export VK_DRIVER_FILES="${drivers[0]}" STRIDE_GRAPHICS_SOFTWARE_RENDERING=1 SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null
+export VK_DRIVER_FILES STRIDE_GRAPHICS_SOFTWARE_RENDERING=1 SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null
 
 # The engine looks for its data beside the executable.
 status=0

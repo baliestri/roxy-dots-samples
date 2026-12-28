@@ -84,28 +84,39 @@ dotnet run --project examples/Frontier/Frontier.Cli/Frontier.Cli.csproj -c Relea
 dotnet run --project examples/MiniGames.Wasm/MiniGames.Wasm.csproj -c Release
 ```
 
-If you use [mise](https://mise.jdx.dev/), `mise.toml` defines shortcuts for building, testing, static
-analysis, Frontier CLI/WebGPU dev, and Node.js WebAssembly smoke runs (including optional Emscripten AOT):
+### With devenv
 
-```sh
-mise run frontier:cli       # Run Frontier native CLI with snapshot verification
-mise run frontier:web:dev   # Build Frontier.Wasm and start Frontier.Web Vite dev server
-mise run games:run          # Run the 2D mini-games interactive browser showcase
-mise run games:wasm         # Publish and smoke-test MiniGames.Wasm on Node.js
-mise run games:wasm:aot     # Publish with Emscripten AOT and smoke-test on Node.js
-mise run epidemic:run       # Simulate an epidemic with a million agents and write its curve and maps
-mise run epidemic:benchmark # Compare the ways of simulating the epidemic
-mise run godot:crowd:smoke  # Run the Godot crowd sample in the headless engine (Linux x64)
-mise run monogame:crowd     # Run the 2D crowd sample on MonoGame
-mise run fna:crowd          # Run the 2D crowd sample on FNA
-mise run monogame:crowd3d   # Run the 3D crowd sample on MonoGame
-mise run fna:crowd3d        # Run the 3D crowd sample on FNA
-mise run monogame:fna:smoke # Run the 2D and 3D samples on MonoGame and FNA in a virtual display (Linux)
-mise run stride:crowd       # Run the Stride crowd sample
-mise run stride:crowd:smoke # Run the Stride crowd sample in a virtual display (Linux x64)
-mise run stride:validate    # Build, inspect, format, and test the Stride sample
-mise run validate           # Build, InspectCode, CleanupCode, Debug/Release tests, and Frontier checks
-```
+On Linux or WSL, [devenv](https://devenv.sh) provides the .NET SDK, Node.js, pnpm, `shellcheck`, `shfmt`, `oxfmt`, and the
+libraries that the samples with a window need. It also defines the usual commands as tasks, and `devenv tasks list` shows all
+of them:
+
+| Task                                  | Does                                                                                          |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `devenv tasks run roxy:build`         | Builds the solution in Debug, or in Release with `roxy:build-release`                         |
+| `devenv tasks run roxy:test`          | Runs all tests in Debug, or in Release with `roxy:test-release`                               |
+| `devenv tasks run roxy:validate`      | Builds, inspects, formats, lints, and tests, then checks Epidemic and Frontier                |
+| `devenv tasks run frontier:cli`       | Runs the native Frontier simulation and verifies its snapshot                                 |
+| `devenv tasks run frontier:web-dev`   | Builds Frontier.Wasm and starts the development server of Frontier.Web                        |
+| `devenv tasks run frontier:web-check` | Checks, tests, and builds Frontier.Web                                                        |
+| `devenv tasks run games:run`          | Serves the mini-games for the browser                                                         |
+| `devenv tasks run games:wasm`         | Publishes the mini-games and runs them on Node.js, or with Emscripten AOT in `games:wasm-aot` |
+| `devenv tasks run epidemic:run`       | Simulates an epidemic with a million agents and writes its curve and maps                     |
+| `devenv tasks run epidemic:benchmark` | Compares the ways of simulating the epidemic                                                  |
+| `devenv tasks run monogame:crowd`     | Runs the 2D crowd on MonoGame, or the 3D crowd with `monogame:crowd3d`                        |
+| `devenv tasks run fna:crowd`          | Runs the 2D crowd on FNA, or the 3D crowd with `fna:crowd3d`                                  |
+| `devenv tasks run stride:crowd`       | Runs the Stride crowd (Linux x64)                                                             |
+| `devenv tasks run stride:validate`    | Builds, inspects, formats, and tests the Stride sample (Linux x64)                            |
+| `devenv tasks run godot:smoke`        | Runs the Godot crowd in the headless engine (Linux x64)                                       |
+| `devenv tasks run monogame-fna:smoke` | Runs the crowds on MonoGame and FNA in a virtual display (Linux x64)                          |
+| `devenv tasks run stride:smoke`       | Runs the Stride crowd in a virtual display (Linux x64)                                        |
+
+The samples with a window use the drivers of Mesa, not a proprietary driver of the system. On WSL, MonoGame and FNA reach the
+GPU, but Stride is drawn by the processor, so do not measure it there.
+
+The SDK of devenv is read-only, so there `dotnet workload install wasm-tools` writes to `~/.dotnet`.
+
+With [mise](https://mise.jdx.dev), `mise.toml` installs the .NET SDK, Node.js, and pnpm, and has no tasks. The commands of each
+task are in [`devenv.nix`](devenv.nix).
 
 ## Documentation
 

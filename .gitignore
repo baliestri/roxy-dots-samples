@@ -539,3 +539,8 @@ examples/Frontier/Frontier.Web/public/_framework/
 
 ### Godot ###
 .godot/
+
+### devenv ###
+.devenv*
+devenv.local.nix
+devenv.local.yaml
