@@ -13,6 +13,7 @@
   </Folder>
   <Folder Name="/Examples/">
     <Project Path="examples/Crowd.Measurement/Crowd.Measurement.csproj" />
+    <Project Path="examples/Device.Fleet/Device.Fleet.csproj" />
     <Project Path="examples/Epidemic/Epidemic.csproj" />
     <Project Path="examples/Godot.Crowd/Godot.Crowd.csproj">
       <BuildType Solution="Release|*" Project="Debug" />
@@ -37,6 +38,7 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="tests/Crowd.Measurement.Tests/Crowd.Measurement.Tests.csproj" />
+    <Project Path="tests/Device.Fleet.Tests/Device.Fleet.Tests.csproj" />
     <Project Path="tests/Epidemic.Tests/Epidemic.Tests.csproj" />
     <Project Path="tests/Frontier.Tests/Frontier.Tests.csproj" />
     <Project Path="tests/Godot.Crowd.Tests/Godot.Crowd.Tests.csproj" />
