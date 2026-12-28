@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <AssemblyMetadata Include="ContentRoot" Value="$(MSBuildProjectDirectory)/../../examples/Device.Fleet" />
   </ItemGroup>
 
   <ItemGroup>
