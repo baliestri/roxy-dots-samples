@@ -14,7 +14,7 @@ instanced geometry, water, atmosphere, picking) without blocking initial playabi
 - Introduce explicit TypeScript boundaries in `Frontier.Web`:
   - `IRenderBackend` (`WebGpuBackend` implemented in M1; future `WebGl2Backend` drops behind the same interface).
   - `IAssetCatalog` (`ProceduralAssetCatalog` generating low-poly meshes keyed by `MeshKind` in M1; future `glTF`/`GLB`
-    + `KTX2` loaders replace procedural entries under the same `MeshId` / `MaterialId` contracts).
+    and `KTX2` loaders replace procedural entries under the same `MeshId` / `MaterialId` contracts).
 - If WebGPU is unavailable or the device is lost, `Frontier.Web` surfaces an explicit diagnostic banner without
   crashing or leaking simulation state.
 

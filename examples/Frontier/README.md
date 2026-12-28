@@ -50,11 +50,11 @@ pnpm install
 pnpm run dev
 ```
 
-Or via `mise`:
+Or with [devenv](https://devenv.sh):
 
 ```sh
-mise run frontier:cli
-mise run frontier:wasm
-mise run frontier:web:check
-mise run frontier:web:dev
+devenv tasks run frontier:cli
+devenv tasks run frontier:wasm
+devenv tasks run frontier:web-check
+devenv tasks run frontier:web-dev
 ```
