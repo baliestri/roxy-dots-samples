@@ -13,24 +13,24 @@ telemetry.
 
 Six playable mini-games, each exercising a distinct slice of `Roxy.Entities`:
 
-- **Swarm Survival** *(Bullet Heaven).* Spatial-grid hordes backed by `ArenaAllocator`, `NativeArray<T>`, and
+- **Swarm Survival** _(Bullet Heaven)._ Spatial-grid hordes backed by `ArenaAllocator`, `NativeArray<T>`, and
   `NativeList<T>`, chained jobs (`IJob`, `IJobFor`, `IJobParallelFor`, `IJobParallelForBatch`) coordinated
   through `JobHandle.CombineDependencies` and `Dispose(JobHandle)`, `[Parallel]` systems, and
   `OptionalRead<T>` / `OptionalWrite<T>`.
-- **Chrono Bricks** *(Brick Breaker + Time Rewind).* Bricks toggled via `IEnableableComponent`, reactive
+- **Chrono Bricks** _(Brick Breaker + Time Rewind)._ Bricks toggled via `IEnableableComponent`, reactive
   `[WithChanged<T>]` chunk filtering, manual `PreparedQuery` and `QueryColumn<T>` traversal, and ring-buffered
   state Save/Load plus time rewind powered by `WorldSnapshot.Write` and `WorldSnapshot.Read`.
-- **Grid Bastion** *(Tower Defense).* Breadth-first flow fields over `NativeQueue<int>`, a tower registry in
+- **Grid Bastion** _(Tower Defense)._ Breadth-first flow fields over `NativeQueue<int>`, a tower registry in
   `NativeHashMap<TKey, TValue>`, `[Resource]` singletons, `Schedule` groups ordered with `[RunBefore<T>]`,
   `[RunAfter<T>]`, and `RunConcurrently()`, and `WorldSnapshot` persistence.
-- **Vector Asteroids** *(Arcade Space Shooter).* Query filters combining `[WithAll<T>]`, `[WithAny<T>]`, and
+- **Vector Asteroids** _(Arcade Space Shooter)._ Query filters combining `[WithAll<T>]`, `[WithAny<T>]`, and
   `[WithNone<T>]`, external generic component registration via `[Registers<T>]`, `[Input]` step parameters,
   `IEnableableComponent` shield and thruster toggles, and `CommandBuffer` / `DeferredEntity` spawning with
   `CommandBufferStatistics`.
-- **Boids Ecosystem** *(Predator-Prey Sandbox).* Handwritten `IScheduledSystem` and `ISchedulable<T>`
+- **Boids Ecosystem** _(Predator-Prey Sandbox)._ Handwritten `IScheduledSystem` and `ISchedulable<T>`
   implementations without source generation, explicit `ScheduleOrder` and `ScheduleAccess` contracts, custom
   `INativeAllocator` byte accounting via `Runtime.CreateWorld(INativeAllocator)`, and `World.GetStatistics()`.
-- **Signal Relay** *(Circuit & Sector Cloner).* Entity-linked circuit nodes (`RelayLink` and `PortalExit`)
+- **Signal Relay** _(Circuit & Sector Cloner)._ Entity-linked circuit nodes (`RelayLink` and `PortalExit`)
   cloned across independent `World` instances via `WorldSnapshot` and `IEntityRemapper` (`RemapComponent`,
   `RemapResource`) without breaking cross-entity references.
 
