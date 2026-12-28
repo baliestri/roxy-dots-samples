@@ -37,16 +37,16 @@ You need the .NET SDK pinned in `global.json`. From the repository root:
 dotnet run --project examples/Epidemic -c Release -- --output=artifacts/epidemic
 ```
 
-| Argument             | Default    | Meaning                                                               |
-| -------------------- | ---------- | --------------------------------------------------------------------- |
-| `--agents=`          | `1000000`  | Population, from 1,000 to 10,000,000                                  |
-| `--days=`            | `1000`     | The most days to simulate. It ends earlier when nobody is infectious  |
-| `--seed=`            | `42`       | Chooses the random numbers                                            |
-| `--beta=`, `--gamma=` | `0.4`, `0.1` | Infection and recovery rates per day, from 0 to 10                  |
-| `--mixing=`          | `local`    | `local` or `uniform`                                                  |
-| `--mode=`            | `parallel` | `systems`, `parallel`, or `objects`                                   |
-| `--output=`          | None       | Directory for `epidemic.csv` and the images. Files there are replaced |
-| `--images=`          | `30`       | Days between images                                                   |
+| Argument              | Default      | Meaning                                                               |
+| --------------------- | ------------ | --------------------------------------------------------------------- |
+| `--agents=`           | `1000000`    | Population, from 1,000 to 10,000,000                                  |
+| `--days=`             | `1000`       | The most days to simulate. It ends earlier when nobody is infectious  |
+| `--seed=`             | `42`         | Chooses the random numbers                                            |
+| `--beta=`, `--gamma=` | `0.4`, `0.1` | Infection and recovery rates per day, from 0 to 10                    |
+| `--mixing=`           | `local`      | `local` or `uniform`                                                  |
+| `--mode=`             | `parallel`   | `systems`, `parallel`, or `objects`                                   |
+| `--output=`           | None         | Directory for `epidemic.csv` and the images. Files there are replaced |
+| `--images=`           | `30`         | Days between images                                                   |
 
 The same arguments give the same epidemic in every mode. Another operating system or processor may round differently and give
 a slightly different one.
@@ -57,11 +57,11 @@ a slightly different one.
 dotnet run --project examples/Epidemic -c Release -- --benchmark
 ```
 
-| Mode       | Simulation                                                 |
-| ---------- | ---------------------------------------------------------- |
-| `Systems`  | Components in a World, updated on one thread               |
-| `Parallel` | The same World, with a worker pool                         |
-| `Objects`  | One object per agent, updated in a loop on one thread      |
+| Mode       | Simulation                                            |
+| ---------- | ----------------------------------------------------- |
+| `Systems`  | Components in a World, updated on one thread          |
+| `Parallel` | The same World, with a worker pool                    |
+| `Objects`  | One object per agent, updated in a loop on one thread |
 
 It simulates 120 days with uniform mixing in every mode, after a warm-up, and prints a Markdown table. `--days=` and `--seed=`
 change the epidemic. A loop over objects can also be spread by hand, which this sample does not measure.

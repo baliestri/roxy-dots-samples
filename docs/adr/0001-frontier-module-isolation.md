@@ -17,7 +17,7 @@ Organize Frontier into a strict directed acyclic graph of modules:
 - `Frontier.Simulation` references only `Roxy.Entities`. It owns procedural generation, ECS components/resources,
   schedules, and game rules.
 - `Frontier.Rendering` references `Frontier.Simulation` and `Roxy.Entities`. It extracts platform-neutral
-  *blittable* geometry, instance batches, and lighting/environment uniforms.
+  _blittable_ geometry, instance batches, and lighting/environment uniforms.
 - `Frontier.Bridge` references `Frontier.Simulation` and `Frontier.Rendering`. It coordinates lifetime, input/time
   controls, picking resolution, and low-frequency JSON HUD/telemetry snapshots.
 - `Frontier.Cli` (native console runner) and `Frontier.Wasm` (`[JSExport]` browser host) sit at the platform edges,
