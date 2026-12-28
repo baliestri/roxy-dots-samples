@@ -49,6 +49,21 @@ run = [
   "node artifacts/wasm/games-browser-wasm-aot/wwwroot/main.mjs",
 ]
 
+[tasks."epidemic:run"]
+description = "Simulate an epidemic with a million agents and write its curve and maps"
+run = "dotnet run --project examples/Epidemic -c Release -- --output=artifacts/epidemic"
+
+[tasks."epidemic:benchmark"]
+description = "Compare the ways of simulating the epidemic"
+run = "dotnet run --project examples/Epidemic -c Release -- --benchmark"
+
+[tasks."epidemic:smoke"]
+description = "Run a short epidemic and a short benchmark"
+run = [
+  "dotnet run --project examples/Epidemic -c Release -- --agents=10000 --output=artifacts/epidemic-smoke",
+  "dotnet run --project examples/Epidemic -c Release -- --benchmark --days=5",
+]
+
 [tasks."godot:crowd:smoke"]
 description = "Run the Godot crowd sample in the headless engine (Linux x64)"
 run = "./.github/scripts/smoke-godot-crowd.sh"
@@ -150,5 +165,6 @@ run = [
   { task = "test" },
   { task = "test:release" },
   { task = "frontier:cli" },
+  { task = "epidemic:smoke" },
   { task = "frontier:web:check" },
 ]
