@@ -19,6 +19,7 @@ public static class FleetBenchmark {
   private const long SECOND = 1_000;
   private const int WARM_UP = 3;
 
+  private readonly static TimeSpan _warmUpTime = TimeSpan.FromSeconds(3);
   private readonly static int[] _populations = [10_000, 100_000, 1_000_000];
 
   // About one thread per physical core, with the calling thread.
@@ -33,6 +34,7 @@ public static class FleetBenchmark {
     report.WriteLine();
     report.WriteLine("| Devices | Fleet | Million readings per second (median) |");
     report.WriteLine("| ---: | --- | ---: |");
+    WarmUp();
     foreach (var devices in _populations) MeasureIngestion(devices, rounds, report);
 
     report.WriteLine();
@@ -41,6 +43,18 @@ public static class FleetBenchmark {
     report.WriteLine("| Devices | Fleet | Median (ms) | p95 (ms) |");
     report.WriteLine("| ---: | --- | ---: | ---: |");
     foreach (var devices in _populations) MeasureSweep(devices, rounds, report);
+  }
+
+  /// <summary>
+  ///   Runs everything for a while without reporting it. The runtime starts with code that is quick to compile, and replaces
+  ///   what runs often with optimized code in the background. Without this, the first cases would measure the slow code.
+  /// </summary>
+  private static void WarmUp() {
+    var start = Stopwatch.GetTimestamp();
+    while (Stopwatch.GetElapsedTime(start) < _warmUpTime) {
+      MeasureIngestion(_populations[0], 1, TextWriter.Null);
+      MeasureSweep(_populations[0], 100, TextWriter.Null);
+    }
   }
 
   private static void MeasureIngestion(int devices, int rounds, TextWriter report) {
