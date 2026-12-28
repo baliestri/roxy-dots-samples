@@ -149,23 +149,23 @@
           "Crowd.Measurement": "[1.0.0, )",
           "GodotSharp": "[4.8.0, )",
           "GodotSharpEditor": "[4.8.0, )",
-          "Roxy.Entities.Godot": "[1.3.0, )"
+          "Roxy.Entities.Godot": "[1.4.0, )"
         }
       },
       "Roxy.Entities": {
         "type": "CentralTransitive",
-        "requested": "[1.3.0, )",
-        "resolved": "1.3.0",
-        "contentHash": "XTxyV8BE598cu0Smb0VUHAsUbStrhmAo4sVwZ/R2uoPjREZYjDh8w/5bnHLyiCgTlZqjdK7lmWxnohNzayFM0w=="
+        "requested": "[1.4.0, )",
+        "resolved": "1.4.0",
+        "contentHash": "/jim5+VOtQEfI9oNoIboAjvZgY4Cn/H44Z+H1AcGStplBSW4bONZTHCn0QnQ/Ckfm25XSQAhXy2CHkKz/RQvpA=="
       },
       "Roxy.Entities.Godot": {
         "type": "CentralTransitive",
-        "requested": "[1.3.0, )",
-        "resolved": "1.3.0",
-        "contentHash": "naxjp+8zve3O3/kp5B1C06UgpLvRTk5v4XF8hF/CPNcwSaT3Evd6G4wH1GHISm0P95YEHUrPOUE7+F47R6/iiQ==",
+        "requested": "[1.4.0, )",
+        "resolved": "1.4.0",
+        "contentHash": "sbIs02h/kL2k6vX08OS5PpVDqBet4bdhUaXtJMzFuUPWLobFubMt1lAqsAHPSSRwg8s1Clax78VB6xHuf4E5/Q==",
         "dependencies": {
           "GodotSharp": "4.8.0",
-          "Roxy.Entities": "1.3.0"
+          "Roxy.Entities": "1.4.0"
         }
       }
     }
