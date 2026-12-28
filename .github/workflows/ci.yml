@@ -205,6 +205,12 @@ jobs:
       - name: Run unit tests
         run: dotnet test --solution Roxy.Samples.slnx -c Release --no-build -- --minimum-expected-tests 1
 
+      - name: Run a short epidemic
+        run: dotnet run --project examples/Epidemic -c Release --no-build -- --agents=10000 --output=artifacts/epidemic
+
+      - name: Run a short epidemic benchmark
+        run: dotnet run --project examples/Epidemic -c Release --no-build -- --benchmark --days=5
+
   wasm:
     name: WebAssembly Node.js smokes
     needs: changes
