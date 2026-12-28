@@ -544,3 +544,7 @@ examples/Frontier/Frontier.Web/public/_framework/
 .devenv*
 devenv.local.nix
 devenv.local.yaml
+
+### Device Fleet ###
+/examples/Device.Fleet/.env
+/examples/Device.Fleet/data/
