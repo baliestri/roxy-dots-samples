@@ -205,6 +205,9 @@ jobs:
       - name: Run unit tests
         run: dotnet test --solution Roxy.Samples.slnx -c Release --no-build -- --minimum-expected-tests 1
 
+      - name: Run a short device fleet benchmark
+        run: dotnet run --project examples/Device.Fleet -c Release --no-build -- --benchmark --rounds=1
+
       - name: Run a short epidemic
         run: dotnet run --project examples/Epidemic -c Release --no-build -- --agents=10000 --output=artifacts/epidemic
 
