@@ -13,8 +13,9 @@ public sealed class FleetOptionsTests {
   public async Task Both_configuration_files_have_the_defaults() {
     // The values that the other tests replace go back to what the file has.
     await using var app = FleetServer.Create("--Fleet:TickMilliseconds=100",
-      "--Fleet:SnapshotPath=data/fleet.snapshot");
+      "--Fleet:SnapshotPath=data/fleet.snapshot", "--Simulator:Enabled=true");
     CheckDefaults<FleetOptions>(app, FleetOptions.SECTION);
+    CheckDefaults<SimulatorOptions>(app, SimulatorOptions.SECTION);
   }
 
   [Theory]
@@ -29,6 +30,16 @@ public sealed class FleetOptionsTests {
     await using var app = FleetServer.Create($"--{key}={value}");
     var exception = Assert.ThrowsAny<Exception>(() => app.Services.GetRequiredService<FleetLoop>());
     Assert.True(exception is OptionsValidationException or InvalidOperationException, exception.ToString());
+    Assert.Contains(key, exception.Message, StringComparison.Ordinal);
+  }
+
+  [Theory]
+  [InlineData("Simulator:Devices", "0")]
+  [InlineData("Simulator:ReportSeconds", "0")]
+  public async Task A_wrong_simulator_does_not_start(string key, string value) {
+    await using var app = FleetServer.Create($"--{key}={value}");
+    var exception = await Assert.ThrowsAsync<OptionsValidationException>(() =>
+      app.StartAsync(TestContext.Current.CancellationToken));
     Assert.Contains(key, exception.Message, StringComparison.Ordinal);
   }
 

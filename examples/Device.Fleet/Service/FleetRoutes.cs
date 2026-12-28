@@ -2,6 +2,7 @@
 // See the LICENSE file in the repository root for full license text.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using DeviceFleet.Fleet;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -16,6 +17,10 @@ public static class FleetRoutes {
     routes.MapGet("/fleet", (FleetBoard board) => TypedResults.Ok(board.Latest.Fleet));
     routes.MapGet("/alerts", (FleetBoard board) => TypedResults.Ok(board.Latest.Alerts));
     routes.MapGet("/devices/{device}", GetDeviceAsync);
+    routes.MapGet("/events", (FleetBoard board, IHostApplicationLifetime lifetime, CancellationToken cancellationToken)
+      =>
+      TypedResults.ServerSentEvents(ReadPublicationsAsync(board, lifetime.ApplicationStopping, cancellationToken),
+        "fleet"));
   }
 
   private static Results<Accepted, ValidationProblem, ProblemHttpResult> AddReadings(DeviceReading[] batch,
@@ -43,6 +48,23 @@ public static class FleetRoutes {
     }
     catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
       return Unavailable(response, "The service is stopping.");
+    }
+  }
+
+  /// <summary>Ends when the client leaves, or as soon as the service begins to stop, which would wait for it.</summary>
+  private static async IAsyncEnumerable<FleetPublication> ReadPublicationsAsync(FleetBoard board,
+    CancellationToken stopping, [EnumeratorCancellation] CancellationToken cancellationToken) {
+    using var ending = CancellationTokenSource.CreateLinkedTokenSource(stopping, cancellationToken);
+    while (true) {
+      FleetPublication publication;
+      try {
+        publication = await board.WaitForNextAsync(ending.Token).ConfigureAwait(false);
+      }
+      catch (OperationCanceledException) {
+        yield break;
+      }
+
+      yield return publication;
     }
   }
 

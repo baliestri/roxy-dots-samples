@@ -18,6 +18,8 @@ public static class FleetService {
       json.SerializerOptions.TypeInfoResolverChain.Insert(0, FleetJson.Default));
     builder.Services.AddProblemDetails();
     builder.Services.AddOptions<FleetOptions>().BindConfiguration(FleetOptions.SECTION).ValidateDataAnnotations();
+    builder.Services.AddOptions<SimulatorOptions>().BindConfiguration(SimulatorOptions.SECTION)
+      .ValidateDataAnnotations();
 
     builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddSingleton(services => new ReadingQueue(OptionsOf(services).PendingBatches));
@@ -29,9 +31,11 @@ public static class FleetService {
 
     // Services stop in the opposite order, after the server. The loop comes first to see everything that was accepted.
     builder.Services.AddHostedService(services => services.GetRequiredService<FleetLoop>());
+    builder.Services.AddHostedService<Simulator>();
 
     var app = builder.Build();
     app.UseStatusCodePages();
+    app.UseFileServer();
     app.MapFleet();
     return app;
   }

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Device fleet</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="fleet.css">
+  <script type="module" src="fleet.js"></script>
+</head>
+<body>
+<header>
+  <h1>Device fleet</h1>
+  <p id="connection" role="status">Connecting</p>
+</header>
+
+<main>
+  <section aria-labelledby="fleet-title">
+    <h2 id="fleet-title">Fleet</h2>
+    <dl class="figures">
+      <div>
+        <dt>Devices online</dt><dd id="online">–</dd><dd class="detail" id="devices"></dd>
+      </div>
+      <div>
+        <dt>Mean temperature</dt><dd id="temperature">–</dd><dd class="detail" id="temperature-range"></dd>
+      </div>
+      <div>
+        <dt>Last tick</dt><dd id="tick">–</dd><dd class="detail" id="snapshot"></dd>
+      </div>
+      <div>
+        <dt>Readings applied</dt><dd id="applied">–</dd><dd class="detail" id="ignored"></dd>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="alerts-title">
+    <h2 id="alerts-title">Active alerts</h2>
+    <dl class="figures">
+      <div data-alert="highTemperature">
+        <dt>High temperature</dt><dd id="high-temperature">–</dd>
+      </div>
+      <div data-alert="lowBattery">
+        <dt>Low battery</dt><dd id="low-battery">–</dd>
+      </div>
+      <div data-alert="offline">
+        <dt>Offline</dt><dd id="offline">–</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="device-title">
+    <h2 id="device-title">Find a device</h2>
+    <form id="device-form">
+      <label for="device">Number</label>
+      <input id="device" type="number" min="1" max="4294967295" required value="201">
+      <button>Find</button>
+    </form>
+    <p id="device-state" role="status"></p>
+  </section>
+
+  <section aria-labelledby="recent-title">
+    <h2 id="recent-title">Recent changes</h2>
+    <table>
+      <thead>
+      <tr>
+        <th scope="col">Time</th><th scope="col">Device</th><th scope="col">Active alerts</th>
+      </tr>
+      </thead>
+      <tbody id="recent"></tbody>
+    </table>
+    <p id="recent-empty">No alert has changed yet.</p>
+  </section>
+</main>
+</body>
+</html>

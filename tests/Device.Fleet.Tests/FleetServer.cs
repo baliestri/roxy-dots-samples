@@ -42,6 +42,7 @@ public sealed class FleetServer : IAsyncDisposable {
       "--Logging:LogLevel:Microsoft.AspNetCore=None",
       "--Fleet:TickMilliseconds=10",
       "--Fleet:SnapshotPath=",
+      "--Simulator:Enabled=false",
       .. arguments
     ]);
 

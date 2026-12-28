@@ -1,0 +1,124 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1c2024, #e8eaed);
+  --quiet: light-dark(#5b636b, #a3abb3);
+  --line: light-dark(#d5dade, #383e44);
+  --page: light-dark(#ffffff, #16191c);
+  --good: light-dark(#1a7f4b, #5cc68c);
+  --bad: light-dark(#b3341f, #ff8f78);
+  --warning: light-dark(#8a5a00, #e6b34d);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+  margin: 0 auto;
+  max-width: 60rem;
+  padding: 1.5rem 1rem 3rem;
+}
+
+header {
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 2rem 0 0.5rem;
+}
+
+#connection {
+  color: var(--quiet);
+  margin: 0;
+}
+
+#connection[data-state="live"] {
+  color: var(--good);
+}
+
+#connection[data-state="lost"] {
+  color: var(--bad);
+}
+
+.figures {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  margin: 0;
+}
+
+.figures dt,
+.detail,
+#recent-empty {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+.figures dd {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.figures .detail {
+  font-size: 0.875rem;
+  min-height: 1.25em;
+}
+
+form {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.25rem 0.75rem;
+}
+
+input {
+  width: 9rem;
+}
+
+table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.35rem 1rem 0.35rem 0;
+  text-align: left;
+}
+
+th {
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: normal;
+}
+
+[data-alert="highTemperature"] dd,
+td [data-alert="highTemperature"] {
+  color: var(--bad);
+}
+
+[data-alert="lowBattery"] dd,
+td [data-alert="lowBattery"] {
+  color: var(--warning);
+}
